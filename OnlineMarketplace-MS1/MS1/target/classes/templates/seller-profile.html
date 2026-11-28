@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>My Seller Profile</title>
+</head>
+
+<body>
+
+    <h2>My Seller Profile</h2>
+
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>Seller ID</th>
+            <td th:text="${seller.id}"></td>
+        </tr>
+
+        <tr>
+            <th>Seller Name</th>
+            <td th:text="${seller.name}"></td>
+        </tr>
+
+        <tr>
+            <th>Business Name</th>
+            <td th:text="${seller.businessName}"></td>
+        </tr>
+
+        <tr>
+            <th>Email</th>
+            <td th:text="${seller.email}"></td>
+        </tr>
+
+        <tr>
+            <th>Phone</th>
+            <td th:text="${seller.phone}"></td>
+        </tr>
+
+        <tr>
+            <th>Business Address</th>
+            <td th:text="${seller.businessAddress}"></td>
+        </tr>
+
+        <tr>
+            <th>Registration Date</th>
+            <td th:text="${seller.registrationDate}"></td>
+        </tr>
+
+        <tr>
+            <th>Status</th>
+            <td th:text="${seller.status}"></td>
+        </tr>
+
+    </table>
+
+    <br>
+
+    <a th:href="@{/dashboard}">Back to Dashboard</a>
+
+    <br><br>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Logout</button>
+    </form>
+
+</body>
+</html>

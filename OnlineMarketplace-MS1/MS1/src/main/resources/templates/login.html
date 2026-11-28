@@ -1,0 +1,34 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Marketplace Login</title>
+</head>
+<body>
+
+    <h2>Online Marketplace</h2>
+    <h3>Login</h3>
+
+    <form th:action="@{/login}" method="post">
+
+        <div>
+            <label>Email:</label>
+            <input type="email" name="username" required>
+        </div>
+
+        <br>
+
+        <div>
+            <label>Password:</label>
+            <input type="password" name="password" required>
+        </div>
+
+        <br>
+
+        <button type="submit">Login</button>
+
+    </form>
+
+</body>
+</html>

@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Add New Seller</title>
+</head>
+<body>
+
+    <h2 th:text="${seller.id == null ? 'Register New Seller' : 'Edit Seller'}">
+    Register New Seller
+</h2>
+
+    <form th:action="@{/sellers/save}" th:object="${seller}" method="post">
+    <input type="hidden" th:if="${seller.id != null}" th:field="*{id}">
+
+        <div>
+            <label>Seller Name:</label>
+            <input type="text" th:field="*{name}" required>
+            <span th:if="${#fields.hasErrors('name')}"
+                  th:errors="*{name}"></span>
+        </div>
+
+        <br>
+
+        <div>
+            <label>Business Name:</label>
+            <input type="text" th:field="*{businessName}" required>
+            <span th:if="${#fields.hasErrors('businessName')}"
+                  th:errors="*{businessName}"></span>
+        </div>
+
+        <br>
+
+        <div>
+            <label>Email Address:</label>
+            <input type="email" th:field="*{email}" required>
+            <span th:if="${#fields.hasErrors('email')}"
+                  th:errors="*{email}"></span>
+        </div>
+
+        <br>
+
+        <div>
+            <label>Phone Number:</label>
+            <input type="text" th:field="*{phone}" required>
+            <span th:if="${#fields.hasErrors('phone')}"
+                  th:errors="*{phone}"></span>
+        </div>
+
+        <br>
+
+        <div>
+            <label>Business Address:</label>
+            <textarea th:field="*{businessAddress}" required></textarea>
+            <span th:if="${#fields.hasErrors('businessAddress')}"
+                  th:errors="*{businessAddress}"></span>
+        </div>
+
+        <br>
+
+        <div>
+            <label>Status:</label>
+            <select th:field="*{status}">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+            </select>
+        </div>
+
+        <br>
+
+        <button type="submit">Save Seller</button>
+
+        <a th:href="@{/sellers}">Cancel</a>
+
+    </form>
+
+</body>
+</html>

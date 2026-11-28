@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Marketplace Dashboard</title>
+</head>
+
+<body>
+
+    <h2>Online Marketplace Dashboard</h2>
+
+    <p>Welcome! You are successfully logged in.</p>
+
+    <!-- ADMIN OPTIONS -->
+    <div th:if="${isAdmin}">
+        <h3>Seller Management</h3>
+        <a th:href="@{/sellers}">View Sellers</a>
+    </div>
+
+    <!-- SELLER OPTIONS -->
+    <div th:if="${isSeller}">
+        <h3>My Seller Profile</h3>
+        <a th:href="@{/seller/profile}">View My Profile</a>
+    </div>
+
+    <!-- CUSTOMER OPTIONS -->
+    <div th:if="${isCustomer}">
+        <h3>Customer Dashboard</h3>
+        <p>Welcome to the Marketplace!</p>
+    </div>
+
+    <br>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Logout</button>
+    </form>
+
+</body>
+</html>
