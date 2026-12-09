@@ -60,6 +60,7 @@ public class ProductPageController {
     public Mono<String> showProducts(@RequestParam(required = false) String name,
                                      @RequestParam(required = false) Category category,
                                      @RequestParam(required = false) String sellerId,
+                                     @RequestParam(required = false) String view,
                                      Model model) {
 
         Flux<Product> products = StringUtils.hasText(sellerId)
@@ -69,6 +70,8 @@ public class ProductPageController {
         model.addAttribute("name", name);
         model.addAttribute("selectedCategory", category);
         model.addAttribute("selectedSellerId", sellerId);
+        // Which menu item to highlight in the sidebar
+        model.addAttribute("activeNav", "by-seller".equals(view) ? "by-seller" : "products");
         model.addAttribute("lowStockThreshold", ProductService.DEFAULT_LOW_STOCK_THRESHOLD);
 
         return Mono.zip(
