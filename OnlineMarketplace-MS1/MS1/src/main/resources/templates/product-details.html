@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!--
+    COMP303 Group Project - Online Marketplace Management System (Group 3)
+    Author: Fatima Dabbous (301368242)
+    Submission date: December 14, 2026
+
+    product-details.html - One product's details, with quick forms to
+    update its quantity and status.
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Product Details</title>
+    <style>
+        .error { color: #b91c1c; }
+        .product-image { max-width: 250px; max-height: 250px; }
+    </style>
+</head>
+<body>
+
+    <h2 th:text="${product.name}">Product Details</h2>
+
+    <p class="error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+    <img class="product-image" th:if="${product.imageUrl != null and product.imageUrl != ''}"
+         th:src="${product.imageUrl}" th:alt="${product.name}">
+
+    <table border="1" cellpadding="10">
+        <tr><th>Product ID</th><td th:text="${product.id}"></td></tr>
+        <tr><th>Description</th><td th:text="${product.description}"></td></tr>
+        <tr><th>Category</th><td th:text="${product.category}"></td></tr>
+        <tr><th>Price</th><td th:text="${'$' + #numbers.formatDecimal(product.price, 1, 2)}"></td></tr>
+        <tr><th>Quantity Available</th><td th:text="${product.quantity}"></td></tr>
+        <tr><th>Status</th><td th:text="${product.status}"></td></tr>
+        <tr>
+            <th>Seller</th>
+            <td>
+                <a th:href="@{/products(sellerId=${product.sellerId})}" th:text="${sellerName}"></a>
+            </td>
+        </tr>
+    </table>
+
+    <h3>Update Quantity</h3>
+    <form th:action="@{/products/{id}/quantity(id=${product.id})}" method="post">
+        <input type="number" name="quantity" min="0" step="1" th:value="${product.quantity}" required>
+        <button type="submit">Update Quantity</button>
+    </form>
+
+    <h3>Update Status</h3>
+    <form th:action="@{/products/{id}/status(id=${product.id})}" method="post">
+        <select name="status">
+            <option th:each="st : ${statuses}"
+                    th:value="${st}" th:text="${st}"
+                    th:selected="${st == product.status}"></option>
+        </select>
+        <button type="submit">Update Status</button>
+    </form>
+
+    <br>
+
+    <a th:href="@{/products/edit/{id}(id=${product.id})}">Edit Product</a>
+    |
+    <a th:href="@{/products}">Back to Products</a>
+    |
+    <a th:href="@{/dashboard}">Back to Dashboard</a>
+
+</body>
+</html>

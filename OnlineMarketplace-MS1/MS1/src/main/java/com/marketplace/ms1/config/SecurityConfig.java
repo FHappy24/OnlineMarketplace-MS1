@@ -1,8 +1,8 @@
-
 package com.marketplace.ms1.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -40,6 +40,10 @@ public class SecurityConfig {
                         // SELLER profile endpoints
                         .pathMatchers("/api/seller/profile/**").hasRole("SELLER")
                         .pathMatchers("/seller/profile/**").hasRole("SELLER")
+
+                        // PRODUCTS (Role 2): any logged-in user can view, ADMIN or SELLER can change
+                        .pathMatchers(HttpMethod.GET, "/api/products/**", "/products/**").authenticated()
+                        .pathMatchers("/api/products/**", "/products/**").hasAnyRole("ADMIN", "SELLER")
 
                         // All other requests require authentication
                         .anyExchange().authenticated()

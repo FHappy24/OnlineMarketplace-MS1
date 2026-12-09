@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!--
+    COMP303 Group Project - Online Marketplace Management System (Group 3)
+    Author: Fatima Dabbous (301368242)
+    Submission date: December 14, 2026
+
+    product-form.html - Form to add a product for a seller, or edit one.
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Product Form</title>
+    <style>
+        .error { color: #b91c1c; }
+    </style>
+</head>
+<body>
+
+    <h2 th:text="${product.id == null ? 'Add New Product' : 'Edit Product'}">Add New Product</h2>
+
+    <!-- Errors from the service, e.g. the seller doesn't exist -->
+    <p class="error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+    <form th:action="@{/products/save}" th:object="${product}" method="post">
+        <input type="hidden" th:if="${product.id != null}" th:field="*{id}">
+
+        <div>
+            <label>Seller:</label>
+            <select th:field="*{sellerId}" required>
+                <option value="">-- Choose a seller --</option>
+                <option th:each="s : ${sellers}"
+                        th:value="${s.id}"
+                        th:text="${s.businessName + ' (' + s.name + ')'}"></option>
+            </select>
+            <span class="error" th:if="${#fields.hasErrors('sellerId')}" th:errors="*{sellerId}"></span>
+        </div>
+
+        <br>
+
+        <div>
+            <label>Product Name:</label>
+            <input type="text" th:field="*{name}" required>
+            <span class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+        </div>
+
+        <br>
+
+        <div>
+            <label>Description:</label>
+            <textarea th:field="*{description}" required></textarea>
+            <span class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+        </div>
+
+        <br>
+
+        <div>
+            <label>Category:</label>
+            <select th:field="*{category}" required>
+                <option value="">-- Choose a category --</option>
+                <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"></option>
+            </select>
+            <span class="error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></span>
+        </div>
+
+        <br>
+
+        <div>
+            <label>Price ($):</label>
+            <input type="number" step="0.01" min="0.01" th:field="*{price}" required>
+            <span class="error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span>
+        </div>
+
+        <br>
+
+        <div>
+            <label>Quantity Available:</label>
+            <input type="number" step="1" min="0" th:field="*{quantity}" required>
+            <span class="error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></span>
+        </div>
+
+        <br>
+
+        <div>
+            <label>Image URL (optional):</label>
+            <input type="url" th:field="*{imageUrl}">
+        </div>
+
+        <br>
+
+        <!-- Status is only chosen when editing; new products get it from the quantity -->
+        <div th:if="${product.id != null}">
+            <label>Status:</label>
+            <select th:field="*{status}">
+                <option th:each="st : ${statuses}" th:value="${st}" th:text="${st}"></option>
+            </select>
+            <small>(Available / Out of Stock follow the quantity automatically)</small>
+        </div>
+
+        <br>
+
+        <button type="submit">Save Product</button>
+
+        <a th:href="@{/products}">Cancel</a>
+
+    </form>
+
+</body>
+</html>
