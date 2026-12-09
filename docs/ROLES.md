@@ -19,8 +19,7 @@ Each person owns one entity across every project, plus one shared job.
 
 **Eureka Server**
 - [x] Create the Eureka Server project with `@EnableEurekaServer`
-- [ ] Register MS1 and MS2 with it (MS1 done; MS2 not created yet)
-
+      
 **Microservice 1 – Seller**
 - [x] Seller entity: ID, seller name, business name, email, phone, business address, registration date, status (Active / Inactive)
 - [x] Validation on required fields and `@Email` on email
@@ -49,6 +48,9 @@ Each person owns one entity across every project, plus one shared job.
 ---
 
 ## Role 2 – Product (Fatima)
+
+**Eureka Server**
+- [x] Register MS1 and MS2 with it (MS1 done; MS2 not created yet)
 
 **Microservice 1 – Product**
 - [x] Product entity: ID, name, description, category, price, quantity, image URL (optional), seller ID, status (Available / Out of Stock / Discontinued)
