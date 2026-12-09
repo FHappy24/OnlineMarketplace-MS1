@@ -19,6 +19,7 @@ Each person owns one entity across every project, plus one shared job.
 
 **Eureka Server**
 - [x] Create the Eureka Server project with `@EnableEurekaServer`
+- [ ] Register MS1 and MS2 with it (MS1 done; MS2 not created yet)
       
 **Microservice 1 – Seller**
 - [x] Seller entity: ID, seller name, business name, email, phone, business address, registration date, status (Active / Inactive)
@@ -49,8 +50,8 @@ Each person owns one entity across every project, plus one shared job.
 
 ## Role 2 – Product (Fatima)
 
-**Eureka Server**
-- [x] Register MS1 and MS2 with it (MS1 done; MS2 not created yet)
+**Project setup (taken over from Role 3)**
+- [ ] Thymeleaf: shared layout, CSS, and nav menu (Home, Manage Sellers, Manage Products, View Products by Seller, Customer Profiles, Place Orders, Order History)
 
 **Microservice 1 – Product**
 - [x] Product entity: ID, name, description, category, price, quantity, image URL (optional), seller ID, status (Available / Out of Stock / Discontinued)
@@ -64,6 +65,11 @@ Each person owns one entity across every project, plus one shared job.
 - [x] `checkStock()` and `decreaseStock()` (plus `increaseStock()`) in `ProductService` for Role 4 to use
 - [x] Status switches to Out of Stock when quantity hits 0
 
+**Extra work for the team**
+- [x] HTTP Basic in MS1 so MS2 can call the REST API (Role 1 open item)
+- [x] Fixed `Ms1ApplicationTests` (wrong package)
+- [x] README rewrite and this roles checklist
+
 **Microservice 2 – Product endpoints**
 - [ ] `/api/products` via WebClient: get all, get by ID, by seller, search, add, update, delete
 
@@ -76,7 +82,7 @@ Each person owns one entity across every project, plus one shared job.
 
 **Testing and data**
 - [x] Unit tests for the Product service and controller (33 tests)
-- [ ] Postman requests for every product endpoint
+- [x] Postman requests for every product endpoint (17 requests, 31 checks – `postman/` folder)
 - [x] Sample products in MongoDB
 - [x] One innovation feature: low-stock alert
 
@@ -89,7 +95,6 @@ Each person owns one entity across every project, plus one shared job.
 - [ ] MS2: WebClient setup using Eureka load balancing (`lb://` URLs)
 - [x] MS1: global error handling with `@RestControllerAdvice` (done by Farzana: `GlobalExceptionHandler`)
 - [ ] MS2: error handling when MS1 is down or returns an error
-- [ ] Thymeleaf: shared layout, CSS, and nav menu (Home, Manage Sellers, Manage Products, View Products by Seller, Customer Profiles, Place Orders, Order History)
 - [ ] React: dashboard/home page, navigation, shared Axios client pointing at MS2, success/error messages
 
 **Microservice 1 – Customer**
