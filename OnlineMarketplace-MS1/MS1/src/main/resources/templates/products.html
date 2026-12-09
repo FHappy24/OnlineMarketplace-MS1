@@ -4,121 +4,133 @@
     Author: Fatima Dabbous (301368242)
     Submission date: December 14, 2026
 
-    products.html - Product list with search by name/category,
-    filter by seller, and the low-stock alert box.
+    products.html - Product list with search by name/category, filter by
+    seller, and the low-stock alert strip (innovation feature).
 -->
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Product Management</title>
-    <style>
-        .low-stock-box { border: 1px solid #d97706; background: #fef3c7; padding: 10px; margin-bottom: 15px; }
-        .low-stock-row { background: #fef3c7; }
-        .status-OUT_OF_STOCK { color: #b91c1c; font-weight: bold; }
-        .status-DISCONTINUED { color: #6b7280; font-style: italic; }
-    </style>
-</head>
+<head th:replace="~{fragments/layout :: head('Products')}"></head>
 <body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
 
-    <h2>Product Management</h2>
+    <main class="main">
+        <header class="page-header">
+            <div>
+                <h1 th:if="${selectedSellerId == null or selectedSellerId == ''}"
+                    th:text="${activeNav == 'by-seller'} ? 'Products by seller' : 'Products'">Products</h1>
+                <h1 th:unless="${selectedSellerId == null or selectedSellerId == ''}"
+                    th:text="${sellerNames[selectedSellerId] ?: 'Seller'} + '\'s products'">Seller's products</h1>
+                <p th:text="${activeNav == 'by-seller' and (selectedSellerId == null or selectedSellerId == '')}
+                            ? 'Choose a seller below to see everything they have listed.'
+                            : 'Search the catalogue, keep stock up to date and see what each seller has listed.'"></p>
+            </div>
+            <a class="btn btn-primary" th:href="@{/products/new}">Add product</a>
+        </header>
 
-    <p>Manage marketplace products, search the catalogue, and view products by seller.</p>
+        <!-- Low-stock alert (innovation feature) -->
+        <section class="stock-strip" th:if="${!#lists.isEmpty(lowStockProducts)}">
+            <strong th:text="${#lists.size(lowStockProducts)} + ' running low'">Running low</strong>
+            <div class="stock-tags">
+                <a class="tag-chip" th:each="low : ${lowStockProducts}" th:href="@{/products/{id}(id=${low.id})}">
+                    <th:block th:text="${low.name}"></th:block>
+                    <span th:text="${low.quantity} + ' left'"></span>
+                </a>
+            </div>
+        </section>
 
-    <a th:href="@{/products/new}">Add New Product</a>
+        <!-- Search and filters -->
+        <div class="toolbar">
+            <form th:action="@{/products}" method="get" role="search">
+                <div class="field">
+                    <label for="name">Name</label>
+                    <input type="search" id="name" name="name" th:value="${name}" placeholder="e.g. headphones">
+                </div>
+                <div class="field">
+                    <label for="category">Category</label>
+                    <select id="category" name="category">
+                        <option value="">All categories</option>
+                        <option th:each="c : ${categories}" th:value="${c}"
+                                th:text="${#strings.capitalize(#strings.toLowerCase(c.name()))}"
+                                th:selected="${c == selectedCategory}"></option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-secondary">Search</button>
+                <a class="btn btn-secondary" th:href="@{/products}"
+                   th:if="${(name != null and name != '') or selectedCategory != null or (selectedSellerId != null and selectedSellerId != '')}">Clear</a>
+            </form>
 
-    <br><br>
+            <form th:action="@{/products}" method="get" id="by-seller">
+                <input type="hidden" name="view" value="by-seller">
+                <div class="field">
+                    <label for="sellerId">Seller</label>
+                    <select id="sellerId" name="sellerId">
+                        <option value="">All sellers</option>
+                        <option th:each="s : ${sellers}" th:value="${s.id}" th:text="${s.businessName}"
+                                th:selected="${s.id == selectedSellerId}"></option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-secondary">Show products</button>
+            </form>
+        </div>
 
-    <!-- Low-stock alert (innovation feature) -->
-    <div class="low-stock-box" th:if="${!#lists.isEmpty(lowStockProducts)}">
-        <strong>Low stock alert:</strong>
-        <span th:text="${#lists.size(lowStockProducts)}"></span>
-        product(s) have <span th:text="${lowStockThreshold}"></span> or fewer units left:
-        <span th:each="low, iter : ${lowStockProducts}">
-            <a th:href="@{/products/{id}(id=${low.id})}" th:text="${low.name}"></a>
-            (<span th:text="${low.quantity}"></span>)<span th:if="${!iter.last}">, </span>
-        </span>
-    </div>
+        <section class="panel panel-flush">
+            <div class="empty" th:if="${#lists.isEmpty(products)}">
+                <h3>No products found</h3>
+                <p>Try a different name or category, or add a new product.</p>
+                <a class="btn btn-primary" th:href="@{/products/new}">Add product</a>
+            </div>
 
-    <!-- Search by name and/or category -->
-    <form th:action="@{/products}" method="get">
-        <label>Name:</label>
-        <input type="text" name="name" th:value="${name}" placeholder="Search by name">
-
-        <label>Category:</label>
-        <select name="category">
-            <option value="">All categories</option>
-            <option th:each="c : ${categories}"
-                    th:value="${c}" th:text="${c}"
-                    th:selected="${c == selectedCategory}"></option>
-        </select>
-
-        <button type="submit">Search</button>
-        <a th:href="@{/products}">Clear</a>
-    </form>
-
-    <br>
-
-    <!-- View products by seller -->
-    <form th:action="@{/products}" method="get">
-        <label>View products by seller:</label>
-        <select name="sellerId">
-            <option value="">All sellers</option>
-            <option th:each="s : ${sellers}"
-                    th:value="${s.id}" th:text="${s.businessName}"
-                    th:selected="${s.id == selectedSellerId}"></option>
-        </select>
-        <button type="submit">Show</button>
-    </form>
-
-    <h3 th:if="${selectedSellerId != null and selectedSellerId != ''}"
-        th:text="'Products sold by ' + ${sellerNames[selectedSellerId]}"></h3>
-
-    <br>
-
-    <p th:if="${#lists.isEmpty(products)}">No products found.</p>
-
-    <table border="1" cellpadding="10" th:if="${!#lists.isEmpty(products)}">
-        <thead>
-            <tr>
-                <th>Product Name</th>
-                <th>Category</th>
-                <th>Price</th>
-                <th>Quantity</th>
-                <th>Status</th>
-                <th>Seller</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            <tr th:each="product : ${products}"
-                th:classappend="${product.quantity <= lowStockThreshold and product.status.name() != 'DISCONTINUED' ? 'low-stock-row' : ''}">
-                <td th:text="${product.name}"></td>
-                <td th:text="${product.category}"></td>
-                <td th:text="${'$' + #numbers.formatDecimal(product.price, 1, 2)}"></td>
-                <td th:text="${product.quantity}"></td>
-                <td th:text="${product.status}" th:class="'status-' + ${product.status}"></td>
-                <td th:text="${sellerNames[product.sellerId] ?: 'Unknown seller'}"></td>
-                <td>
-                    <a th:href="@{/products/{id}(id=${product.id})}">View</a>
-                    |
-                    <a th:href="@{/products/edit/{id}(id=${product.id})}">Edit</a>
-                    |
-                    <form th:action="@{/products/delete/{id}(id=${product.id})}"
-                          method="post" style="display:inline;">
-                        <button type="submit"
-                                onclick="return confirm('Are you sure you want to delete this product?')">
-                            Delete
-                        </button>
-                    </form>
-                </td>
-            </tr>
-        </tbody>
-    </table>
-
-    <br>
-
-    <a th:href="@{/dashboard}">Back to Dashboard</a>
-
+            <div class="table-wrap" th:unless="${#lists.isEmpty(products)}">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th class="num">Price</th>
+                            <th class="num">In stock</th>
+                            <th>Status</th>
+                            <th>Seller</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="product : ${products}"
+                            th:classappend="${product.quantity != null and product.quantity <= lowStockThreshold
+                                              and product.status != null and product.status.name() != 'DISCONTINUED'} ? 'row-low'">
+                            <td>
+                                <a class="cell-strong" th:href="@{/products/{id}(id=${product.id})}" th:text="${product.name}"></a>
+                                <span class="cell-sub" th:text="${#strings.abbreviate(product.description, 60)}"></span>
+                            </td>
+                            <td>
+                                <span class="badge badge-cat" th:if="${product.category != null}"
+                                      th:text="${#strings.capitalize(#strings.toLowerCase(product.category.name()))}"></span>
+                            </td>
+                            <td class="num" th:text="${'$' + #numbers.formatDecimal(product.price, 1, 'COMMA', 2, 'POINT')}"></td>
+                            <td class="num" th:text="${product.quantity}"></td>
+                            <td>
+                                <span class="badge" th:if="${product.status != null}"
+                                      th:classappend="'badge-' + ${product.status}"
+                                      th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(product.status.name(), '_', ' ')))}"></span>
+                            </td>
+                            <td>
+                                <a th:href="@{/products(sellerId=${product.sellerId}, view='by-seller')}"
+                                   th:text="${sellerNames[product.sellerId] ?: 'Unknown seller'}"></a>
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    <a class="btn btn-secondary btn-sm" th:href="@{/products/edit/{id}(id=${product.id})}">Edit</a>
+                                    <form th:action="@{/products/delete/{id}(id=${product.id})}" method="post" class="inline-form">
+                                        <button type="submit" class="btn btn-danger btn-sm"
+                                                onclick="return confirm('Delete this product? This can\'t be undone.')">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
 </body>
 </html>

@@ -8,61 +8,88 @@
     update its quantity and status.
 -->
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Product Details</title>
-    <style>
-        .error { color: #b91c1c; }
-        .product-image { max-width: 250px; max-height: 250px; }
-    </style>
-</head>
+<head th:replace="~{fragments/layout :: head(${product.name})}"></head>
 <body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('products')}"></aside>
 
-    <h2 th:text="${product.name}">Product Details</h2>
+    <main class="main">
+        <div class="breadcrumb"><a th:href="@{/products}">Products</a> / <span th:text="${product.name}"></span></div>
 
-    <p class="error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+        <header class="page-header">
+            <div>
+                <h1 th:text="${product.name}">Product</h1>
+                <p th:text="${product.description}"></p>
+            </div>
+            <div class="actions">
+                <a class="btn btn-secondary" th:href="@{/products/edit/{id}(id=${product.id})}">Edit product</a>
+                <form th:action="@{/products/delete/{id}(id=${product.id})}" method="post" class="inline-form">
+                    <button type="submit" class="btn btn-danger"
+                            onclick="return confirm('Delete this product? This can\'t be undone.')">Delete</button>
+                </form>
+            </div>
+        </header>
 
-    <img class="product-image" th:if="${product.imageUrl != null and product.imageUrl != ''}"
-         th:src="${product.imageUrl}" th:alt="${product.name}">
+        <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
 
-    <table border="1" cellpadding="10">
-        <tr><th>Product ID</th><td th:text="${product.id}"></td></tr>
-        <tr><th>Description</th><td th:text="${product.description}"></td></tr>
-        <tr><th>Category</th><td th:text="${product.category}"></td></tr>
-        <tr><th>Price</th><td th:text="${'$' + #numbers.formatDecimal(product.price, 1, 2)}"></td></tr>
-        <tr><th>Quantity Available</th><td th:text="${product.quantity}"></td></tr>
-        <tr><th>Status</th><td th:text="${product.status}"></td></tr>
-        <tr>
-            <th>Seller</th>
-            <td>
-                <a th:href="@{/products(sellerId=${product.sellerId})}" th:text="${sellerName}"></a>
-            </td>
-        </tr>
-    </table>
+        <div class="detail-grid">
+            <section class="panel">
+                <div class="product-hero">
+                    <img class="product-image" th:if="${product.imageUrl != null and product.imageUrl != ''}"
+                         th:src="${product.imageUrl}" th:alt="${product.name}">
+                    <div class="product-image product-image-empty" aria-hidden="true"
+                         th:unless="${product.imageUrl != null and product.imageUrl != ''}"
+                         th:text="${#strings.substring(product.name, 0, 1)}">P</div>
+                    <div>
+                        <div class="price" th:text="${'$' + #numbers.formatDecimal(product.price, 1, 'COMMA', 2, 'POINT')}"></div>
+                        <span class="badge" th:if="${product.status != null}"
+                              th:classappend="'badge-' + ${product.status}"
+                              th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(product.status.name(), '_', ' ')))}"></span>
+                    </div>
+                </div>
 
-    <h3>Update Quantity</h3>
-    <form th:action="@{/products/{id}/quantity(id=${product.id})}" method="post">
-        <input type="number" name="quantity" min="0" step="1" th:value="${product.quantity}" required>
-        <button type="submit">Update Quantity</button>
-    </form>
+                <dl class="facts">
+                    <dt>In stock</dt>
+                    <dd th:text="${product.quantity} + ' units'"></dd>
+                    <dt>Category</dt>
+                    <dd th:text="${product.category != null} ? ${#strings.capitalize(#strings.toLowerCase(product.category.name()))} : ''"></dd>
+                    <dt>Seller</dt>
+                    <dd><a th:href="@{/products(sellerId=${product.sellerId}, view='by-seller')}" th:text="${sellerName}"></a></dd>
+                    <dt>Product ID</dt>
+                    <dd th:text="${product.id}"></dd>
+                </dl>
+            </section>
 
-    <h3>Update Status</h3>
-    <form th:action="@{/products/{id}/status(id=${product.id})}" method="post">
-        <select name="status">
-            <option th:each="st : ${statuses}"
-                    th:value="${st}" th:text="${st}"
-                    th:selected="${st == product.status}"></option>
-        </select>
-        <button type="submit">Update Status</button>
-    </form>
+            <aside class="panel">
+                <h2>Update stock</h2>
 
-    <br>
+                <form class="side-form" th:action="@{/products/{id}/quantity(id=${product.id})}" method="post">
+                    <div class="field">
+                        <label for="quantity">Quantity in stock</label>
+                        <div class="row">
+                            <input type="number" id="quantity" name="quantity" min="0" step="1" th:value="${product.quantity}" required>
+                            <button type="submit" class="btn btn-primary">Save</button>
+                        </div>
+                    </div>
+                </form>
 
-    <a th:href="@{/products/edit/{id}(id=${product.id})}">Edit Product</a>
-    |
-    <a th:href="@{/products}">Back to Products</a>
-    |
-    <a th:href="@{/dashboard}">Back to Dashboard</a>
-
+                <form class="side-form" th:action="@{/products/{id}/status(id=${product.id})}" method="post">
+                    <div class="field">
+                        <label for="status">Status</label>
+                        <div class="row">
+                            <select id="status" name="status">
+                                <option th:each="st : ${statuses}" th:value="${st}"
+                                        th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(st.name(), '_', ' ')))}"
+                                        th:selected="${st == product.status}"></option>
+                            </select>
+                            <button type="submit" class="btn btn-primary">Save</button>
+                        </div>
+                        <span class="hint">A product with 0 in stock can't be set to Available.</span>
+                    </div>
+                </form>
+            </aside>
+        </div>
+    </main>
+</div>
 </body>
 </html>

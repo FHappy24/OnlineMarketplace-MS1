@@ -7,102 +7,96 @@
     product-form.html - Form to add a product for a seller, or edit one.
 -->
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Product Form</title>
-    <style>
-        .error { color: #b91c1c; }
-    </style>
-</head>
+<head th:replace="~{fragments/layout :: head(${product.id == null ? 'Add product' : 'Edit product'})}"></head>
 <body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('products')}"></aside>
 
-    <h2 th:text="${product.id == null ? 'Add New Product' : 'Edit Product'}">Add New Product</h2>
-
-    <!-- Errors from the service, e.g. the seller doesn't exist -->
-    <p class="error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
-
-    <form th:action="@{/products/save}" th:object="${product}" method="post">
-        <input type="hidden" th:if="${product.id != null}" th:field="*{id}">
-
-        <div>
-            <label>Seller:</label>
-            <select th:field="*{sellerId}" required>
-                <option value="">-- Choose a seller --</option>
-                <option th:each="s : ${sellers}"
-                        th:value="${s.id}"
-                        th:text="${s.businessName + ' (' + s.name + ')'}"></option>
-            </select>
-            <span class="error" th:if="${#fields.hasErrors('sellerId')}" th:errors="*{sellerId}"></span>
+    <main class="main">
+        <div class="breadcrumb">
+            <a th:href="@{/products}">Products</a> /
+            <span th:text="${product.id == null ? 'Add product' : product.name}"></span>
         </div>
+        <header class="page-header">
+            <div>
+                <h1 th:text="${product.id == null ? 'Add product' : 'Edit product'}">Add product</h1>
+                <p>Availability is set from the quantity: 0 means out of stock.</p>
+            </div>
+        </header>
 
-        <br>
+        <!-- Errors from the service, e.g. the seller doesn't exist -->
+        <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
 
-        <div>
-            <label>Product Name:</label>
-            <input type="text" th:field="*{name}" required>
-            <span class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
-        </div>
+        <form class="panel" th:action="@{/products/save}" th:object="${product}" method="post">
+            <input type="hidden" th:if="${product.id != null}" th:field="*{id}">
 
-        <br>
+            <div class="form-grid">
+                <div class="field span-2" th:classappend="${#fields.hasErrors('sellerId')} ? 'has-error'">
+                    <label for="sellerId">Seller</label>
+                    <select th:field="*{sellerId}" required>
+                        <option value="">Choose a seller</option>
+                        <option th:each="s : ${sellers}" th:value="${s.id}"
+                                th:text="${s.businessName + ' (' + s.name + ')'}"></option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('sellerId')}" th:errors="*{sellerId}"></span>
+                </div>
 
-        <div>
-            <label>Description:</label>
-            <textarea th:field="*{description}" required></textarea>
-            <span class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
-        </div>
+                <div class="field" th:classappend="${#fields.hasErrors('name')} ? 'has-error'">
+                    <label for="name">Product name</label>
+                    <input type="text" th:field="*{name}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                </div>
 
-        <br>
+                <div class="field" th:classappend="${#fields.hasErrors('category')} ? 'has-error'">
+                    <label for="category">Category</label>
+                    <select th:field="*{category}" required>
+                        <option value="">Choose a category</option>
+                        <option th:each="c : ${categories}" th:value="${c}"
+                                th:text="${#strings.capitalize(#strings.toLowerCase(c.name()))}"></option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></span>
+                </div>
 
-        <div>
-            <label>Category:</label>
-            <select th:field="*{category}" required>
-                <option value="">-- Choose a category --</option>
-                <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"></option>
-            </select>
-            <span class="error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></span>
-        </div>
+                <div class="field span-2" th:classappend="${#fields.hasErrors('description')} ? 'has-error'">
+                    <label for="description">Description</label>
+                    <textarea th:field="*{description}" required></textarea>
+                    <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+                </div>
 
-        <br>
+                <div class="field" th:classappend="${#fields.hasErrors('price')} ? 'has-error'">
+                    <label for="price">Price ($)</label>
+                    <input type="number" step="0.01" min="0.01" th:field="*{price}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span>
+                </div>
 
-        <div>
-            <label>Price ($):</label>
-            <input type="number" step="0.01" min="0.01" th:field="*{price}" required>
-            <span class="error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span>
-        </div>
+                <div class="field" th:classappend="${#fields.hasErrors('quantity')} ? 'has-error'">
+                    <label for="quantity">Quantity in stock</label>
+                    <input type="number" step="1" min="0" th:field="*{quantity}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></span>
+                </div>
 
-        <br>
+                <div class="field span-2">
+                    <label for="imageUrl">Image URL <span class="hint">(optional)</span></label>
+                    <input type="url" th:field="*{imageUrl}" placeholder="https://...">
+                </div>
 
-        <div>
-            <label>Quantity Available:</label>
-            <input type="number" step="1" min="0" th:field="*{quantity}" required>
-            <span class="error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></span>
-        </div>
+                <!-- Status is only chosen when editing; new products get it from the quantity -->
+                <div class="field" th:if="${product.id != null}">
+                    <label for="status">Status</label>
+                    <select th:field="*{status}">
+                        <option th:each="st : ${statuses}" th:value="${st}"
+                                th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(st.name(), '_', ' ')))}"></option>
+                    </select>
+                    <span class="hint">Choose Discontinued to stop selling it. Available and Out of stock follow the quantity.</span>
+                </div>
+            </div>
 
-        <br>
-
-        <div>
-            <label>Image URL (optional):</label>
-            <input type="url" th:field="*{imageUrl}">
-        </div>
-
-        <br>
-
-        <!-- Status is only chosen when editing; new products get it from the quantity -->
-        <div th:if="${product.id != null}">
-            <label>Status:</label>
-            <select th:field="*{status}">
-                <option th:each="st : ${statuses}" th:value="${st}" th:text="${st}"></option>
-            </select>
-            <small>(Available / Out of Stock follow the quantity automatically)</small>
-        </div>
-
-        <br>
-
-        <button type="submit">Save Product</button>
-
-        <a th:href="@{/products}">Cancel</a>
-
-    </form>
-
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save product</button>
+                <a class="btn btn-secondary" th:href="${product.id == null} ? @{/products} : @{/products/{id}(id=${product.id})}">Cancel</a>
+            </div>
+        </form>
+    </main>
+</div>
 </body>
 </html>

@@ -1,63 +1,75 @@
-
 <!DOCTYPE html>
+<!--
+    COMP303 Group Project - Online Marketplace Management System (Group 3)
+    Authors: Farzana Happy (301340971) - original seller list
+             Fatima Dabbous (301368242) - redesign with shared layout and styling
+    Submission date: December 14, 2026
+
+    sellers.html - List of registered sellers with edit and delete actions (ADMIN only).
+-->
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Seller Management</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Sellers')}"></head>
 <body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('sellers')}"></aside>
 
-    <h2>Seller Management</h2>
+    <main class="main">
+        <header class="page-header">
+            <div>
+                <h1>Sellers</h1>
+                <p>Everyone who can list products on the marketplace.</p>
+            </div>
+            <a class="btn btn-primary" th:href="@{/sellers/new}">Add seller</a>
+        </header>
 
-    <p>Manage registered marketplace sellers.</p>
+        <section class="panel panel-flush">
+            <div class="empty" th:if="${#lists.isEmpty(sellers)}">
+                <h3>No sellers yet</h3>
+                <p>Add the first seller so they can start listing products.</p>
+                <a class="btn btn-primary" th:href="@{/sellers/new}">Add seller</a>
+            </div>
 
-    <a th:href="@{/sellers/new}">Add New Seller</a>
-
-    <br><br>
-
-    <table border="1" cellpadding="10">
-        <thead>
-            <tr>
-                <th>Seller ID</th>
-                <th>Seller Name</th>
-                <th>Business Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Business Address</th>
-                <th>Registration Date</th>
-                <th>Status</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            <tr th:each="seller : ${sellers}">
-                <td th:text="${seller.id}"></td>
-                <td th:text="${seller.name}"></td>
-                <td th:text="${seller.businessName}"></td>
-                <td th:text="${seller.email}"></td>
-                <td th:text="${seller.phone}"></td>
-                <td th:text="${seller.businessAddress}"></td>
-                <td th:text="${seller.registrationDate}"></td>
-                <td th:text="${seller.status}"></td>
-                <td>
-                    <a th:href="@{/sellers/edit/{id}(id=${seller.id})}">Edit</a>
-                    |
-                    <form th:action="@{/sellers/delete/{id}(id=${seller.id})}"
-      method="post" style="display:inline;">
-    <button type="submit"
-            onclick="return confirm('Are you sure you want to delete this seller?')">
-        Delete
-    </button>
-</form>
-                </td>
-            </tr>
-        </tbody>
-    </table>
-
-    <br>
-
-    <a th:href="@{/dashboard}">Back to Dashboard</a>
-
+            <div class="table-wrap" th:unless="${#lists.isEmpty(sellers)}">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th>Seller</th>
+                            <th>Contact</th>
+                            <th>Business address</th>
+                            <th>Registered</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="seller : ${sellers}">
+                            <td>
+                                <span class="cell-strong" th:text="${seller.businessName}"></span>
+                                <span class="cell-sub" th:text="${seller.name}"></span>
+                            </td>
+                            <td>
+                                <span th:text="${seller.email}"></span>
+                                <span class="cell-sub" th:text="${seller.phone}"></span>
+                            </td>
+                            <td th:text="${seller.businessAddress}"></td>
+                            <td th:text="${seller.registrationDate != null} ? ${#temporals.format(seller.registrationDate, 'MMM d, yyyy')} : ''"></td>
+                            <td><span class="badge" th:classappend="'badge-' + ${seller.status}" th:text="${seller.status}"></span></td>
+                            <td>
+                                <div class="actions">
+                                    <a class="btn btn-secondary btn-sm" th:href="@{/products(sellerId=${seller.id})}">Products</a>
+                                    <a class="btn btn-secondary btn-sm" th:href="@{/sellers/edit/{id}(id=${seller.id})}">Edit</a>
+                                    <form th:action="@{/sellers/delete/{id}(id=${seller.id})}" method="post" class="inline-form">
+                                        <button type="submit" class="btn btn-danger btn-sm"
+                                                onclick="return confirm('Delete this seller? This can\'t be undone.')">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
 </body>
 </html>
