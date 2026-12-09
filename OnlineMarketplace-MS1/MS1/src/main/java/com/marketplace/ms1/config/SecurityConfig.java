@@ -46,6 +46,10 @@ public class SecurityConfig {
                         .pathMatchers(HttpMethod.GET, "/api/products/**", "/products/**").authenticated()
                         .pathMatchers("/api/products/**", "/products/**").hasAnyRole("ADMIN", "SELLER")
 
+                     // CUSTOMERS (Role 3): ADMIN manages customer profiles.
+                        .pathMatchers("/api/customers/**").hasRole("ADMIN")
+                        .pathMatchers("/customers/**").hasRole("ADMIN")
+                        
                         // All other requests require authentication
                         .anyExchange().authenticated()
                 )

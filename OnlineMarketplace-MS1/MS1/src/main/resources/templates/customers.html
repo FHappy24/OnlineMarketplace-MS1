@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<!--
+    COMP303 Group Project - Group 3
+    Author: Shusant Tamang (301195706)
+    Submission Date: December 14, 2026
+    Displays all registered customer profiles.
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Customer Profiles')}"></head>
+<body>
+<div class="app">
+
+    <aside th:replace="~{fragments/layout :: sidebar('customers')}"></aside>
+
+    <main class="main">
+
+        <header class="page-header">
+            <div>
+                <h1>Customer profiles</h1>
+                <p>Register customers and manage their contact
+                   and shipping information.</p>
+            </div>
+
+            <a class="btn btn-primary"
+               th:href="@{/customers/new}">
+                Register customer
+            </a>
+        </header>
+
+        <section class="panel">
+            <h2>Total registered customers</h2>
+            <div class="price"
+                 th:text="${#lists.size(customers)}">0</div>
+        </section>
+
+        <section class="panel panel-flush">
+
+            <div class="empty"
+                 th:if="${#lists.isEmpty(customers)}">
+
+                <h3>No customers registered</h3>
+                <p>Register your first customer to get started.</p>
+
+                <a class="btn btn-primary"
+                   th:href="@{/customers/new}">
+                    Register customer
+                </a>
+            </div>
+
+            <div class="table-wrap"
+                 th:unless="${#lists.isEmpty(customers)}">
+
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Email address</th>
+                            <th>Phone</th>
+                            <th>City</th>
+                            <th>Country</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr th:each="customer : ${customers}">
+
+                            <td>
+                                <a class="cell-strong"
+                                   th:href="@{/customers/{id}(id=${customer.id})}"
+                                   th:text="${customer.firstName + ' ' + customer.lastName}">
+                                </a>
+                            </td>
+
+                            <td th:text="${customer.email}"></td>
+                            <td th:text="${customer.phone}"></td>
+                            <td th:text="${customer.city}"></td>
+                            <td th:text="${customer.country ?: '—'}"></td>
+
+                            <td>
+                                <div class="actions">
+
+                                    <a class="btn btn-secondary btn-sm"
+                                       th:href="@{/customers/{id}(id=${customer.id})}">
+                                        View
+                                    </a>
+
+                                    <a class="btn btn-secondary btn-sm"
+                                       th:href="@{/customers/edit/{id}(id=${customer.id})}">
+                                        Edit
+                                    </a>
+
+                                </div>
+                            </td>
+
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+    </main>
+</div>
+</body>
+</html>
