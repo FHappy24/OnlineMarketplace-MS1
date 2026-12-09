@@ -2,7 +2,9 @@
 
 **Online Marketplace Management System · Due Monday, December 14, 2026 at 11:59 pm**
 
-Each person owns one entity across every project, plus one shared job. Tick items off as you finish them (edit this file, or click the boxes on GitHub).
+Each person owns one entity across every project, plus one shared job.
+
+**To tick an item off:** open this file on GitHub, click the pencil icon (Edit), change `- [ ]` to `- [x]` for the items you finished, then click **Commit changes**. Boxes in this file can't be clicked directly.
 
 | Role | Member | Student # | GitHub |
 |---|---|---|---|
