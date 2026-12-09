@@ -51,7 +51,7 @@ Each person owns one entity across every project, plus one shared job.
 ## Role 2 – Product (Fatima)
 
 **Project setup (taken over from Role 3)**
-- [ ] Thymeleaf: shared layout, CSS, and nav menu (Home, Manage Sellers, Manage Products, View Products by Seller, Customer Profiles, Place Orders, Order History)
+- [x] Thymeleaf: shared layout, CSS, and nav menu (Home, Manage Sellers, Manage Products, View Products by Seller, Customer Profiles, Place Orders, Order History)
 
 **Microservice 1 – Product**
 - [x] Product entity: ID, name, description, category, price, quantity, image URL (optional), seller ID, status (Available / Out of Stock / Discontinued)
