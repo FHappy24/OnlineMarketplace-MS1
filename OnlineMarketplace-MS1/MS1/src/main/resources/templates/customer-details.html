@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<!--
+    COMP303 Group Project - Group 3
+    Author: Shusant Tamang (301195706)
+    Submission Date: December 14, 2026
+    Displays an individual customer's profile.
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Customer Details')}"></head>
+<body>
+<div class="app">
+
+    <aside th:replace="~{fragments/layout :: sidebar('customers')}"></aside>
+
+    <main class="main">
+
+        <div class="breadcrumb">
+            <a th:href="@{/customers}">Customer profiles</a>
+            /
+            <span th:text="${customer.firstName + ' ' + customer.lastName}"></span>
+        </div>
+
+        <header class="page-header">
+
+            <div>
+                <h1 th:text="${customer.firstName + ' ' + customer.lastName}"></h1>
+                <p>Customer profile and shipping information.</p>
+            </div>
+
+            <div class="actions">
+
+                <a class="btn btn-primary"
+                   th:href="@{/customers/edit/{id}(id=${customer.id})}">
+                    Edit customer
+                </a>
+
+                <a class="btn btn-secondary"
+                   th:href="@{/customers}">
+                    Back to customers
+                </a>
+
+            </div>
+
+        </header>
+
+        <div class="alert alert-success"
+             th:if="${successMessage}"
+             th:text="${successMessage}">
+        </div>
+
+        <div class="detail-grid">
+
+            <section class="panel">
+
+                <div class="product-hero">
+
+                    <div class="product-image product-image-empty"
+                         th:text="${#strings.substring(customer.firstName, 0, 1) + #strings.substring(customer.lastName, 0, 1)}">
+                    </div>
+
+                    <div>
+                        <h2 th:text="${customer.firstName + ' ' + customer.lastName}"></h2>
+
+                        <span class="badge badge-Active">
+                            Registered customer
+                        </span>
+                    </div>
+
+                </div>
+
+                <dl class="facts">
+
+                    <dt>Customer ID</dt>
+                    <dd th:text="${customer.id}"></dd>
+
+                    <dt>First name</dt>
+                    <dd th:text="${customer.firstName}"></dd>
+
+                    <dt>Last name</dt>
+                    <dd th:text="${customer.lastName}"></dd>
+
+                    <dt>Email address</dt>
+                    <dd th:text="${customer.email}"></dd>
+
+                    <dt>Phone number</dt>
+                    <dd th:text="${customer.phone}"></dd>
+
+                </dl>
+
+            </section>
+
+            <aside class="panel">
+
+                <h2>Shipping information</h2>
+
+                <dl class="facts">
+
+                    <dt>Address</dt>
+                    <dd th:text="${customer.shippingAddress}"></dd>
+
+                    <dt>City</dt>
+                    <dd th:text="${customer.city}"></dd>
+
+                    <dt>Country</dt>
+                    <dd th:text="${customer.country ?: 'Not specified'}"></dd>
+
+                </dl>
+
+            </aside>
+
+        </div>
+
+    </main>
+</div>
+</body>
+</html>
