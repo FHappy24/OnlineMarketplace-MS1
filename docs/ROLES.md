@@ -1,0 +1,161 @@
+# Group 3 – Project Roles and Checklist
+
+**Online Marketplace Management System · Due Monday, December 14, 2026 at 11:59 pm**
+
+Each person owns one entity across every project, plus one shared job. Tick items off as you finish them (edit this file, or click the boxes on GitHub).
+
+| Role | Member | Student # | GitHub |
+|---|---|---|---|
+| 1 – Seller + Eureka + Security | Farzana Happy | 301340971 | FHappy24 |
+| 2 – Product | Fatima Dabbous | 301368242 | fdebugging |
+| 3 – Customer + Project Setup | Shusant | 301195706 | shusant1 |
+| 4 – Order + Business Rules | Ildaphonse Cornolius | 300699371 | Ildaphonse.cornolius |
+
+---
+
+## Role 1 – Seller + Eureka + Security (Farzana)
+
+**Eureka Server**
+- [x] Create the Eureka Server project with `@EnableEurekaServer`
+- [ ] Register MS1 and MS2 with it (MS1 done; MS2 not created yet)
+
+**Microservice 1 – Seller**
+- [x] Seller entity: ID, seller name, business name, email, phone, business address, registration date, status (Active / Inactive)
+- [x] Validation on required fields and `@Email` on email
+- [x] `SellerRepository` extending `ReactiveMongoRepository`
+- [x] `SellerService` returning `Mono` / `Flux`, with an error when a seller isn't found
+- [x] REST controller: GET all, GET by ID, POST, PUT, DELETE, with correct status codes
+- [x] Thymeleaf pages: add, list, edit, delete sellers
+
+**Spring Security (in MS1)**
+- [x] Form-based login using `SecurityWebFilterChain`
+- [x] Roles (ADMIN / SELLER / CUSTOMER) controlling access to pages and endpoints
+- [ ] Make sure MS2 can still call MS1's REST API
+
+**Microservice 2 – Seller endpoints**
+- [ ] `/api/sellers` via WebClient: get all, get by ID, add, update, delete
+
+**React – Seller pages**
+- [ ] Seller list, seller details, add/edit form, delete button
+
+**Testing and data**
+- [ ] Unit tests for the Seller service and controller
+- [ ] Postman requests for every seller endpoint
+- [ ] Sample sellers in MongoDB
+- [ ] One innovation feature (e.g. a seller sales dashboard)
+
+---
+
+## Role 2 – Product (Fatima)
+
+**Microservice 1 – Product**
+- [x] Product entity: ID, name, description, category, price, quantity, image URL (optional), seller ID, status (Available / Out of Stock / Discontinued)
+- [x] Validation: required fields, price > 0, quantity ≥ 0
+- [x] `ProductRepository` extending `ReactiveMongoRepository`, with `findBySellerId`, `findByNameContainingIgnoreCase`, `findByCategory`
+- [x] `ProductService` returning `Mono` / `Flux`, with an error when a product isn't found
+- [x] REST controller: GET all, GET by ID, GET by seller, search by name/category, POST, PUT, DELETE
+- [x] Thymeleaf pages: add product for a seller, list, view details, edit, delete, products by seller, search by name or category
+
+**Shared job: stock methods for Order**
+- [x] `checkStock()` and `decreaseStock()` (plus `increaseStock()`) in `ProductService` for Role 4 to use
+- [x] Status switches to Out of Stock when quantity hits 0
+
+**Microservice 2 – Product endpoints**
+- [ ] `/api/products` via WebClient: get all, get by ID, by seller, search, add, update, delete
+
+**React – Product pages**
+- [ ] Product list (cards or table) and product details
+- [ ] Add/edit form and delete button
+- [ ] Search by name and filter by category
+- [ ] Products by seller
+- [ ] Update quantity and status
+
+**Testing and data**
+- [x] Unit tests for the Product service and controller (33 tests)
+- [ ] Postman requests for every product endpoint
+- [x] Sample products in MongoDB
+- [x] One innovation feature: low-stock alert
+
+---
+
+## Role 3 – Customer + Project Setup (Shusant)
+
+**Project setup**
+- [ ] Create the MS2 and React projects and push to the repo
+- [ ] MS2: WebClient setup using Eureka load balancing (`lb://` URLs)
+- [x] MS1: global error handling with `@RestControllerAdvice` (done by Farzana: `GlobalExceptionHandler`)
+- [ ] MS2: error handling when MS1 is down or returns an error
+- [ ] Thymeleaf: shared layout, CSS, and nav menu (Home, Manage Sellers, Manage Products, View Products by Seller, Customer Profiles, Place Orders, Order History)
+- [ ] React: dashboard/home page, navigation, shared Axios client pointing at MS2, success/error messages
+
+**Microservice 1 – Customer**
+- [ ] Customer entity: ID, first name, last name, email, phone, shipping address, city, country (optional)
+- [ ] Validation on required fields and `@Email` on email
+- [ ] `CustomerRepository` extending `ReactiveMongoRepository`
+- [ ] `CustomerService` returning `Mono` / `Flux`, with an error when a customer isn't found
+- [ ] REST controller: GET all, GET by ID, POST, PUT, DELETE
+- [ ] Thymeleaf pages: register, profile list, view details, edit customers
+
+**Microservice 2 – Customer endpoints**
+- [ ] `/api/customers` via WebClient: get all, get by ID, register, update, delete
+
+**React – Customer pages**
+- [ ] Customer list, customer details, register/edit form
+
+**Testing and data**
+- [ ] Unit tests for the Customer service and controller
+- [ ] Postman requests for every customer endpoint, and merge everyone's requests into one collection
+- [ ] Sample customers in MongoDB
+- [ ] One innovation feature (e.g. API request logging in MS2 using MongoDB)
+
+---
+
+## Role 4 – Order + Business Rules (Ildaphonse)
+
+**Microservice 1 – Order**
+- [ ] Order entity: ID, customer ID, products and quantities, total amount, order date, shipping address, status (Placed / Processing / Shipped / Delivered / Cancelled)
+- [ ] Validation: required fields, quantities > 0
+- [ ] `OrderRepository` extending `ReactiveMongoRepository`, with `findByCustomerId`
+- [ ] `OrderService` returning `Mono` / `Flux`, with an error when an order isn't found
+- [ ] REST controller: GET all, GET by ID, GET by customer, place order, update, update status, cancel
+- [ ] Thymeleaf pages: place order (pick products and quantities), order details, customer order history, update status, cancel
+
+**Shared job: business rules from the spec**
+- [ ] Calculate the order total
+- [ ] Reduce product stock using Role 2's `decreaseStock()`
+- [ ] Reject the order if there isn't enough stock
+- [ ] Only allow Placed → Processing → Shipped → Delivered (plus Cancel), and reject invalid changes
+
+**Microservice 2 – Order endpoints**
+- [ ] `/api/orders` via WebClient: get all, get by ID, by customer, place, update, update status, cancel
+
+**React – Order pages**
+- [ ] Place-order page: choose products and quantities, show the total
+- [ ] Order details and customer order history
+- [ ] Update status and cancel buttons
+
+**Testing and data**
+- [ ] Unit tests for the Order service, including low stock and invalid status changes
+- [ ] Postman requests for every order endpoint
+- [ ] Sample orders in MongoDB
+- [ ] One innovation feature (e.g. an order status timeline)
+
+---
+
+## Everyone
+
+- [ ] Names, student numbers and submission date at the top of every code file you write
+- [ ] Clear function names with a comment explaining each one
+- [ ] Commit under your own name (this is your evidence for the reflection report)
+- [ ] Use the agreed field names and `/api/...` URLs so React and the backend match
+- [ ] Present your own part in the demo: Thymeleaf, Postman, then React
+- [ ] Submit your own reflection report on Luminate before the presentation
+
+## Key dates
+
+| When | What |
+|---|---|
+| Thu Dec 10 | Security on, everything connected, tests and Postman done |
+| Sun Dec 13 | Full practice demo, file headers checked, zip ready |
+| Mon Dec 14, 11:59 pm | Submit `Group3_COMP303-<section>_Project.zip` (20% off per day late) |
+| Tue Dec 15 | Presentation |
