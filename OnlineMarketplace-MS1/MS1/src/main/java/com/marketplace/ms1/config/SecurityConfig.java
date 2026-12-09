@@ -3,6 +3,7 @@ package com.marketplace.ms1.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -70,6 +71,10 @@ public class SecurityConfig {
                                 }
                         )
                 )
+
+                // HTTP Basic login for service-to-service calls (MS2 -> MS1) and Postman.
+                // Browsers still use the form login above.
+                .httpBasic(Customizer.withDefaults())
 
                 .logout(logout -> logout.logoutUrl("/logout"))
 
