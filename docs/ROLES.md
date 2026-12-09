@@ -32,7 +32,7 @@ Each person owns one entity across every project, plus one shared job.
 **Spring Security (in MS1)**
 - [x] Form-based login using `SecurityWebFilterChain`
 - [x] Roles (ADMIN / SELLER / CUSTOMER) controlling access to pages and endpoints
-- [ ] Make sure MS2 can still call MS1's REST API
+- [x] Make sure MS2 can still call MS1's REST API (done by Fatima: HTTP Basic)
 
 **Microservice 2 – Seller endpoints**
 - [ ] `/api/sellers` via WebClient: get all, get by ID, add, update, delete
