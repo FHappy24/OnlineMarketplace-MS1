@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 
@@ -17,12 +16,18 @@
     <div th:if="${isAdmin}">
         <h3>Seller Management</h3>
         <a th:href="@{/sellers}">View Sellers</a>
+
+        <h3>Product Management</h3>
+        <a th:href="@{/products}">Manage Products</a>
     </div>
 
     <!-- SELLER OPTIONS -->
     <div th:if="${isSeller}">
         <h3>My Seller Profile</h3>
         <a th:href="@{/seller/profile}">View My Profile</a>
+
+        <h3>Product Management</h3>
+        <a th:href="@{/products}">Manage Products</a>
     </div>
 
     <!-- CUSTOMER OPTIONS -->
