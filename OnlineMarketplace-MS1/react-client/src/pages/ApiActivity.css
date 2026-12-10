@@ -1,0 +1,120 @@
+/*
+ * Author: Shusant Tamang
+ * Student Number: 301195706
+ * Submission Date: December 14, 2026
+ * COMP303 - Group 3 Project
+ */
+
+.activity-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.activity-stat {
+  padding: 20px;
+}
+
+.activity-stat h2 {
+  font-family: var(--font-body);
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+
+.activity-value {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.activity-stat span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.activity-green {
+  color: var(--green);
+}
+
+.activity-red {
+  color: var(--brick);
+}
+
+.activity-progress {
+  height: 12px;
+  background: var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.activity-progress-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 8px;
+  transition: width 0.3s ease;
+}
+
+.activity-progress-label {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.activity-method {
+  font-family: monospace;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.activity-endpoint {
+  font-family: monospace;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.activity-status-success {
+  background: var(--green-tint);
+  color: var(--green-dark);
+}
+
+.activity-status-error {
+  background: var(--tag-tint);
+  color: #7a5600;
+}
+
+.activity-status-server {
+  background: var(--brick-tint);
+  color: var(--brick);
+}
+
+.activity-status-neutral {
+  background: var(--line);
+  color: var(--muted);
+}
+
+.activity-muted {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.activity-clear {
+  align-self: flex-end;
+}
+
+@media (max-width: 1100px) {
+  .activity-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .activity-summary {
+    grid-template-columns: 1fr;
+  }
+}

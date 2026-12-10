@@ -17,6 +17,7 @@ import {
 import CustomerList from "./pages/CustomerList";
 import CustomerForm from "./pages/CustomerForm";
 import CustomerDetails from "./pages/CustomerDetails";
+import ApiActivity from "./pages/ApiActivity";
 
 // Shared navigation for all marketplace modules.
 function Sidebar({ email, onLogout }) {
@@ -48,6 +49,9 @@ function Sidebar({ email, onLogout }) {
         <NavLink to="/customers">Customer profiles</NavLink>
         <NavLink to="/orders/new">Place an order</NavLink>
         <NavLink to="/orders">Order history</NavLink>
+        <div className="nav-section">System monitoring</div>
+        <NavLink to="/activity">API Activity</NavLink>
+
       </nav>
 
     <div className="sidebar-footer">
@@ -191,6 +195,8 @@ function Placeholder({ title }) {
 
             <Route path="/orders"
               element={<Placeholder title="Order History" />} />
+
+            <Route path="/activity" element={<ApiActivity />} />
 
             <Route path="*"
               element={<Placeholder title="Page Not Found" />} />
