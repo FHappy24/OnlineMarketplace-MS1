@@ -71,18 +71,18 @@ Each person owns one entity across every project, plus one shared job.
 - [x] README rewrite and this roles checklist
 
 **Microservice 2 – Product endpoints**
-- [ ] `/api/products` via WebClient: get all, get by ID, by seller, search, add, update, delete
+- [x] `/api/products` via WebClient: get all, get by ID, by seller, search, low-stock, add, update, quantity, status, delete (`ProductGatewayController`, `ProductGatewayService`)
 
 **React – Product pages**
-- [ ] Product list (cards or table) and product details
-- [ ] Add/edit form and delete button
-- [ ] Search by name and filter by category
-- [ ] Products by seller
-- [ ] Update quantity and status
+- [x] Product list (table) and product details
+- [x] Add/edit form and delete button
+- [x] Search by name and filter by category
+- [x] Products by seller
+- [x] Update quantity and status, plus the low-stock alert strip
 
 **Testing and data**
-- [x] Unit tests for the Product service and controller (33 tests)
-- [x] Postman requests for every product endpoint (17 requests, 31 checks – `postman/` folder)
+- [x] Unit tests for the Product service and controller (33 tests in MS1) and the MS2 product gateway (12 tests)
+- [x] Postman requests for every product endpoint, in MS1 and through MS2 (27 requests, 49 checks – `postman/` folder)
 - [x] Sample products in MongoDB
 - [x] One innovation feature: low-stock alert
 

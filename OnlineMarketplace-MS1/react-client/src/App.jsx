@@ -18,6 +18,10 @@ import CustomerList from "./pages/CustomerList";
 import CustomerForm from "./pages/CustomerForm";
 import CustomerDetails from "./pages/CustomerDetails";
 import ApiActivity from "./pages/ApiActivity";
+import ProductList from "./pages/ProductList";
+import ProductForm from "./pages/ProductForm";
+import ProductDetails from "./pages/ProductDetails";
+import ProductsBySeller from "./pages/ProductsBySeller";
 
 // Shared navigation for all marketplace modules.
 function Sidebar({ email, onLogout }) {
@@ -176,11 +180,15 @@ function Placeholder({ title }) {
             <Route path="/sellers"
               element={<Placeholder title="Seller Management" />} />
 
-            <Route path="/products"
-              element={<Placeholder title="Product Management" />} />
+            <Route path="/products" element={<ProductList />} />
 
-            <Route path="/products-by-seller"
-              element={<Placeholder title="Products by Seller" />} />
+            <Route path="/products/new" element={<ProductForm />} />
+
+            <Route path="/products/edit/:id" element={<ProductForm />} />
+
+            <Route path="/products/:id" element={<ProductDetails />} />
+
+            <Route path="/products-by-seller" element={<ProductsBySeller />} />
 
             <Route path="/customers" element={<CustomerList />} />
 

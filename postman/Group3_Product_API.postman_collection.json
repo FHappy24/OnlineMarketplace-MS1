@@ -25,6 +25,10 @@
       "value": "http://localhost:8081"
     },
     {
+      "key": "ms2Url",
+      "value": "http://localhost:8082"
+    },
+    {
       "key": "username",
       "value": "admin@marketplace.com"
     },
@@ -42,6 +46,10 @@
     },
     {
       "key": "newProductId",
+      "value": ""
+    },
+    {
+      "key": "gwProductId",
       "value": ""
     }
   ],
@@ -646,7 +654,374 @@
       ]
     },
     {
-      "name": "3. Security",
+      "name": "3. Through the MS2 gateway",
+      "description": "The same API called through MS2 (port 8082), the way React calls it. Needs Eureka, MS1 and MS2 running.",
+      "item": [
+        {
+          "name": "MS2: get all products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/products",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "React calls this. MS2 finds MS1 through Eureka and forwards the call."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"MS2 returns MS1's product list\", () => pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MS2: search by name and category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/products/search?name=shoe&category=SPORTS",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "shoe"
+                },
+                {
+                  "key": "category",
+                  "value": "SPORTS"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Every result is in SPORTS\", () => pm.response.json().forEach(p => pm.expect(p.category).to.eql(\"SPORTS\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MS2: low-stock alert",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/products/low-stock?threshold=5",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "low-stock"
+              ],
+              "query": [
+                {
+                  "key": "threshold",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Every product has 5 or fewer left\", () => pm.response.json().forEach(p => pm.expect(p.quantity).to.be.at.most(5)));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MS2: get products by seller",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/products/seller/{{sellerId}}",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "seller",
+                "{{sellerId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"All belong to the seller\", () => pm.response.json().forEach(p => pm.expect(p.sellerId).to.eql(pm.collectionVariables.get(\"sellerId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MS2: create product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{ms2Url}}/api/products",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Gateway Test Lamp\",\n  \"description\": \"Created through MS2\",\n  \"category\": \"HOME\",\n  \"price\": 24.99,\n  \"quantity\": 4,\n  \"imageUrl\": null,\n  \"sellerId\": \"{{sellerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201 Created\", () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.test(\"Saved in MongoDB with an ID\", () => pm.expect(p.id).to.be.a(\"string\"));",
+                  "pm.collectionVariables.set(\"gwProductId\", p.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MS2: create invalid product (400 passed through)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{ms2Url}}/api/products",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"description\": \"Bad product\",\n  \"category\": \"HOME\",\n  \"price\": 0,\n  \"quantity\": -1,\n  \"sellerId\": \"{{sellerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"MS1's field errors reach the client\", () => pm.expect(pm.response.json()).to.have.property(\"price\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MS2: update quantity to 0 (auto OUT_OF_STOCK)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/products/{{gwProductId}}/quantity?quantity=0",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{gwProductId}}",
+                "quantity"
+              ],
+              "query": [
+                {
+                  "key": "quantity",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Status follows the quantity\", () => pm.expect(pm.response.json().status).to.eql(\"OUT_OF_STOCK\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MS2: delete product",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/products/{{gwProductId}}",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{gwProductId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MS2: get deleted product (404 passed through)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/products/{{gwProductId}}",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{gwProductId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Error message from MS1\", () => pm.expect(pm.response.json()).to.have.property(\"error\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MS2: no login (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/products",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"MS2 refuses the request without a login\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Security",
       "item": [
         {
           "name": "No login (401)",
