@@ -88,36 +88,58 @@ Each person owns one entity across every project, plus one shared job.
 
 ---
 
+
 ## Role 3 – Customer + Project Setup (Shusant)
 
 **Project setup**
-- [ ] Create the MS2 and React projects and push to the repo
-- [ ] MS2: WebClient setup using Eureka load balancing (`lb://` URLs)
-- [x] MS1: global error handling with `@RestControllerAdvice` (done by Farzana: `GlobalExceptionHandler`)
-- [ ] MS2: error handling when MS1 is down or returns an error
-- [ ] React: dashboard/home page, navigation, shared Axios client pointing at MS2, success/error messages
+- [x] Create the MS2 and React projects and push to the repo
+- [x] MS2: WebClient setup using Eureka service discovery and load balancing
+- [x] MS1: global error handling with `@RestControllerAdvice` (done by Farzana)
+- [x] MS2: error handling when MS1 is down or returns an error
+- [x] React: dashboard, navigation, shared Axios client, success/error messages
+- [x] React login and logout with authentication forwarding
 
 **Microservice 1 – Customer**
-- [ ] Customer entity: ID, first name, last name, email, phone, shipping address, city, country (optional)
-- [ ] Validation on required fields and `@Email` on email
-- [ ] `CustomerRepository` extending `ReactiveMongoRepository`
-- [ ] `CustomerService` returning `Mono` / `Flux`, with an error when a customer isn't found
-- [ ] REST controller: GET all, GET by ID, POST, PUT, DELETE
-- [ ] Thymeleaf pages: register, profile list, view details, edit customers
+- [x] Customer entity with all required fields
+- [x] Required field, email and phone validation
+- [x] CustomerRepository extending ReactiveMongoRepository
+- [x] Reactive CustomerService using Mono and Flux
+- [x] Duplicate email checking
+- [x] All five Customer CRUD REST endpoints
+- [x] Thymeleaf registration, list, details and editing pages
+- [x] Administrator-only customer management
 
 **Microservice 2 – Customer endpoints**
-- [ ] `/api/customers` via WebClient: get all, get by ID, register, update, delete
+- [x] All five Customer endpoints through WebClient
+- [x] Authentication forwarding and HTTP status preservation
 
 **React – Customer pages**
-- [ ] Customer list, customer details, register/edit form
+- [x] Customer list, details, registration and editing
+- [x] Integration with MS2 and shared Axios client
 
 **Testing and data**
-- [ ] Unit tests for the Customer service and controller
-- [ ] Postman requests for every customer endpoint, and merge everyone's requests into one collection
-- [ ] Sample customers in MongoDB
-- [ ] One innovation feature (e.g. API request logging in MS2 using MongoDB)
+- [x] Customer service tests (11 passed)
+- [x] Customer REST controller tests (13 passed)
+- [x] Postman Customer API collection (29 requests)
+- [x] Sample customers in local MongoDB
+- [x] End-to-end integration testing for Customer module
+- [ ] Merge everyone's Postman requests into one collection
+
+**Innovation feature**
+- [x] Automatic API request logging in MS2
+- [x] Reactive MongoDB log storage
+- [x] Administrator-only activity logs endpoint
+- [x] React API Activity Dashboard
+- [x] Request statistics, response times and status filters
+
+**Final responsibilities**
+- [ ] Full group integration testing
+- [ ] Final documentation review
+- [ ] Individual reflection report
+- [ ] Presentation preparation
 
 ---
+
 
 ## Role 4 – Order + Business Rules (Ildaphonse)
 
