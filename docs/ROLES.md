@@ -11,7 +11,7 @@ Each person owns one entity across every project, plus one shared job.
 | 1 – Seller + Eureka + Security | Farzana Happy | 301340971 | FHappy24 |
 | 2 – Product | Fatima Dabbous | 301368242 | fdebugging |
 | 3 – Customer + Project Setup | Shusant | 301195706 | shusant1 |
-| 4 – Order + Business Rules | Ildaphonse Cornolius | 300699371 | Ildaphonse.cornolius |
+| 4 – Order + Business Rules | Ildaphonse Cornolius | 300699371 | ilda.cornolius |
 
 ---
 
