@@ -15,7 +15,7 @@ A microservices-based online marketplace where sellers manage their products and
 | **1 – Seller, Eureka & Security** | Farzana Happy | 301340971 | [@FHappy24](https://github.com/FHappy24) | MS1 complete |
 | **2 – Product** | Fatima Dabbous | 301368242 | [@fdebugging](https://github.com/fdebugging) | Complete (MS1, MS2, React) |
 | **3 – Customer & Project Setup** | Shusant | 301195706 | [@shusant1](https://github.com/shusant1) | Not started |
-| **4 – Order & Business Rules** | Ildaphonse Cornolius | 300699371 | Ildaphonse.cornolius | Not started |
+| **4 – Order & Business Rules** | Ildaphonse Cornolius | 300699371 | (https://github.com/ilda-cornolius) | Not started |
 
 Each member owns one entity across every layer (MS1, MS2 and React) plus one shared responsibility. The full task checklist for each role is in **[docs/ROLES.md](docs/ROLES.md)**.
 
