@@ -4,6 +4,7 @@
  * Submission Date: December 14, 2026
  * COMP303 - Group 3 Project
  */
+import SellerList from "./pages/SellerList";
 import { useState } from "react";
 import Login from "./pages/Login";
 import { clearApiCredentials } from "./api/axiosClient";
@@ -174,41 +175,35 @@ function Placeholder({ title }) {
         <Sidebar email={email} onLogout={handleLogout} />
 
         <main className="main">
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
+		<Routes>
+		  <Route path="/" element={<Dashboard />} />
 
-            <Route path="/sellers"
-              element={<Placeholder title="Seller Management" />} />
+		  {/* Seller Management */}
+		  <Route path="/sellers" element={<SellerList />} />
 
-            <Route path="/products" element={<ProductList />} />
+		  {/* Product Management */}
+		  <Route path="/products" element={<ProductList />} />
+		  <Route path="/products/new" element={<ProductForm />} />
+		  <Route path="/products/edit/:id" element={<ProductForm />} />
+		  <Route path="/products/:id" element={<ProductDetails />} />
+		  <Route path="/products-by-seller" element={<ProductsBySeller />} />
 
-            <Route path="/products/new" element={<ProductForm />} />
+		  {/* Customer Management */}
+		  <Route path="/customers" element={<CustomerList />} />
+		  <Route path="/customers/new" element={<CustomerForm />} />
+		  <Route path="/customers/edit/:id" element={<CustomerForm />} />
+		  <Route path="/customers/:id" element={<CustomerDetails />} />
 
-            <Route path="/products/edit/:id" element={<ProductForm />} />
+		  {/* Order Management */}
+		  <Route path="/orders/new" element={<Placeholder title="Place an Order" />} />
+		  <Route path="/orders" element={<Placeholder title="Order History" />} />
 
-            <Route path="/products/:id" element={<ProductDetails />} />
+		  {/* System Monitoring */}
+		  <Route path="/activity" element={<ApiActivity />} />
 
-            <Route path="/products-by-seller" element={<ProductsBySeller />} />
-
-            <Route path="/customers" element={<CustomerList />} />
-
-            <Route path="/customers/new" element={<CustomerForm />} />
-
-            <Route path="/customers/edit/:id" element={<CustomerForm />} />
-
-            <Route path="/customers/:id" element={<CustomerDetails />} />
-
-            <Route path="/orders/new"
-              element={<Placeholder title="Place an Order" />} />
-
-            <Route path="/orders"
-              element={<Placeholder title="Order History" />} />
-
-            <Route path="/activity" element={<ApiActivity />} />
-
-            <Route path="*"
-              element={<Placeholder title="Page Not Found" />} />
-          </Routes>
+		  {/* Page Not Found */}
+		  <Route path="*" element={<Placeholder title="Page Not Found" />} />
+		</Routes>
         </main>
       </div>
     </BrowserRouter>

@@ -1,69 +1,49 @@
-
 <!DOCTYPE html>
+<!--
+    COMP303 Group Project - Online Marketplace Management System (Group 3)
+    Authors: Farzana Happy (301340971) - original seller profile page
+             Fatima Dabbous (301368242) - redesign with shared layout and styling
+    Submission date: December 14, 2026
+
+    seller-profile.html - The logged-in seller's own profile (SELLER only).
+-->
 <html xmlns:th="http://www.thymeleaf.org">
-
-<head>
-    <meta charset="UTF-8">
-    <title>My Seller Profile</title>
-</head>
-
+<head th:replace="~{fragments/layout :: head('My profile')}"></head>
 <body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('home')}"></aside>
 
-    <h2>My Seller Profile</h2>
+    <main class="main">
+        <header class="page-header">
+            <div>
+                <h1 th:text="${seller.businessName}">My seller profile</h1>
+                <p>Your business details as they appear on the marketplace.</p>
+            </div>
+            <span class="badge" th:classappend="'badge-' + ${seller.status}" th:text="${seller.status}"></span>
+        </header>
 
-    <table border="1" cellpadding="10">
+        <section class="panel">
+            <h2>Business details</h2>
+            <dl class="facts">
+                <dt>Seller name</dt>
+                <dd th:text="${seller.name}"></dd>
+                <dt>Business name</dt>
+                <dd th:text="${seller.businessName}"></dd>
+                <dt>Email</dt>
+                <dd th:text="${seller.email}"></dd>
+                <dt>Phone</dt>
+                <dd th:text="${seller.phone}"></dd>
+                <dt>Business address</dt>
+                <dd th:text="${seller.businessAddress}"></dd>
+                <dt>Registered</dt>
+                <dd th:text="${seller.registrationDate != null} ? ${#temporals.format(seller.registrationDate, 'MMMM d, yyyy')} : ''"></dd>
+                <dt>Seller ID</dt>
+                <dd th:text="${seller.id}"></dd>
+            </dl>
+        </section>
 
-        <tr>
-            <th>Seller ID</th>
-            <td th:text="${seller.id}"></td>
-        </tr>
-
-        <tr>
-            <th>Seller Name</th>
-            <td th:text="${seller.name}"></td>
-        </tr>
-
-        <tr>
-            <th>Business Name</th>
-            <td th:text="${seller.businessName}"></td>
-        </tr>
-
-        <tr>
-            <th>Email</th>
-            <td th:text="${seller.email}"></td>
-        </tr>
-
-        <tr>
-            <th>Phone</th>
-            <td th:text="${seller.phone}"></td>
-        </tr>
-
-        <tr>
-            <th>Business Address</th>
-            <td th:text="${seller.businessAddress}"></td>
-        </tr>
-
-        <tr>
-            <th>Registration Date</th>
-            <td th:text="${seller.registrationDate}"></td>
-        </tr>
-
-        <tr>
-            <th>Status</th>
-            <td th:text="${seller.status}"></td>
-        </tr>
-
-    </table>
-
-    <br>
-
-    <a th:href="@{/dashboard}">Back to Dashboard</a>
-
-    <br><br>
-
-    <form th:action="@{/logout}" method="post">
-        <button type="submit">Logout</button>
-    </form>
-
+        <a class="btn btn-secondary" th:href="@{/products(sellerId=${seller.id})}">View my products</a>
+    </main>
+</div>
 </body>
 </html>

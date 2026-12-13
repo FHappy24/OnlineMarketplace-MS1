@@ -35,15 +35,15 @@ Each person owns one entity across every project, plus one shared job.
 - [x] Make sure MS2 can still call MS1's REST API (done by Fatima: HTTP Basic)
 
 **Microservice 2 – Seller endpoints**
-- [ ] `/api/sellers` via WebClient: get all, get by ID, add, update, delete
+- [x] `/api/sellers` via WebClient: get all, get by ID, add, update, delete
 
 **React – Seller pages**
-- [ ] Seller list, seller details, add/edit form, delete button
+- [x] Seller list, seller details, add/edit form, delete button
 
 **Testing and data**
-- [ ] Unit tests for the Seller service and controller
-- [ ] Postman requests for every seller endpoint
-- [ ] Sample sellers in MongoDB
+- [x] Unit tests for the Seller service and controller
+- [x] Postman requests for every seller endpoint
+- [x] Sample sellers in MongoDB
 - [ ] One innovation feature (e.g. a seller sales dashboard)
 
 ---

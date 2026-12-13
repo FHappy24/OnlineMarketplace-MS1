@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Seller Details</title>
+</head>
+<body>
+
+    <h1>Seller Details</h1>
+
+    <div th:if="${seller != null}">
+
+        <p><strong>Seller ID:</strong>
+            <span th:text="${seller.id}"></span>
+        </p>
+
+        <p><strong>Seller Name:</strong>
+            <span th:text="${seller.name}"></span>
+        </p>
+
+        <p><strong>Business Name:</strong>
+            <span th:text="${seller.businessName}"></span>
+        </p>
+
+        <p><strong>Email:</strong>
+            <span th:text="${seller.email}"></span>
+        </p>
+
+        <p><strong>Phone:</strong>
+            <span th:text="${seller.phone}"></span>
+        </p>
+
+        <p><strong>Business Address:</strong>
+            <span th:text="${seller.businessAddress}"></span>
+        </p>
+
+        <p><strong>Registration Date:</strong>
+            <span th:text="${seller.registrationDate}"></span>
+        </p>
+
+        <p><strong>Status:</strong>
+            <span th:text="${seller.status}"></span>
+        </p>
+
+        <a th:href="@{/sellers}">Back to Seller List</a>
+
+        |
+
+        <a th:href="@{/sellers/edit/{id}(id=${seller.id})}">
+            Edit Seller
+        </a>
+
+    </div>
+
+</body>
+</html>

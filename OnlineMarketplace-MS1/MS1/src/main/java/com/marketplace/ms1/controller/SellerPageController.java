@@ -29,7 +29,6 @@ public class SellerPageController {
     // Display all sellers
     @GetMapping
     public Mono<String> showSellers(Model model) {
-
         return sellerService.getAllSellers()
                 .collectList()
                 .map(sellers -> {
@@ -41,9 +40,20 @@ public class SellerPageController {
     // Display new seller form
     @GetMapping("/new")
     public String showNewSellerForm(Model model) {
-
         model.addAttribute("seller", new Seller());
         return "seller-form";
+    }
+
+    // Display seller details
+    @GetMapping("/view/{id}")
+    public Mono<String> showSellerDetails(
+            @PathVariable String id, Model model) {
+
+        return sellerService.getSellerById(id)
+                .map(seller -> {
+                    model.addAttribute("seller", seller);
+                    return "seller-details";
+                });
     }
 
     // Display edit seller form
@@ -76,8 +86,8 @@ public class SellerPageController {
         return sellerService.createSeller(seller)
                 .thenReturn("redirect:/sellers");
     }
-    
- // Delete seller
+
+    // Delete seller
     @PostMapping("/delete/{id}")
     public Mono<String> deleteSeller(@PathVariable String id) {
         return sellerService.deleteSeller(id)
