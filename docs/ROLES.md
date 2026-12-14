@@ -144,32 +144,32 @@ Each person owns one entity across every project, plus one shared job.
 ## Role 4 – Order + Business Rules (Ildaphonse)
 
 **Microservice 1 – Order**
-- [ ] Order entity: ID, customer ID, products and quantities, total amount, order date, shipping address, status (Placed / Processing / Shipped / Delivered / Cancelled)
-- [ ] Validation: required fields, quantities > 0
-- [ ] `OrderRepository` extending `ReactiveMongoRepository`, with `findByCustomerId`
-- [ ] `OrderService` returning `Mono` / `Flux`, with an error when an order isn't found
-- [ ] REST controller: GET all, GET by ID, GET by customer, place order, update, update status, cancel
-- [ ] Thymeleaf pages: place order (pick products and quantities), order details, customer order history, update status, cancel
+- [x] Order entity: ID, customer ID, products and quantities, total amount, order date, shipping address, status (Placed / Processing / Shipped / Delivered / Cancelled)
+- [x] Validation: required fields, quantities > 0
+- [x] `OrderRepository` extending `ReactiveMongoRepository`, with `findByCustomerId`
+- [x] `OrderService` returning `Mono` / `Flux`, with an error when an order isn't found
+- [x] REST controller: GET all, GET by ID, GET by customer, place order, update, update status, cancel
+- [x] Thymeleaf pages: place order (pick products and quantities), order details, customer order history, update status, cancel
 
 **Shared job: business rules from the spec**
-- [ ] Calculate the order total
-- [ ] Reduce product stock using Role 2's `decreaseStock()`
-- [ ] Reject the order if there isn't enough stock
-- [ ] Only allow Placed → Processing → Shipped → Delivered (plus Cancel), and reject invalid changes
+- [x] Calculate the order total
+- [x] Reduce product stock using Role 2's `decreaseStock()`
+- [x] Reject the order if there isn't enough stock
+- [x] Only allow Placed → Processing → Shipped → Delivered (plus Cancel), and reject invalid changes
 
 **Microservice 2 – Order endpoints**
-- [ ] `/api/orders` via WebClient: get all, get by ID, by customer, place, update, update status, cancel
+- [x] `/api/orders` via WebClient: get all, get by ID, by customer, place, update, update status, cancel
 
 **React – Order pages**
-- [ ] Place-order page: choose products and quantities, show the total
-- [ ] Order details and customer order history
-- [ ] Update status and cancel buttons
+- [x] Place-order page: choose products and quantities, show the total
+- [x] Order details and customer order history
+- [x] Update status and cancel buttons
 
 **Testing and data**
-- [ ] Unit tests for the Order service, including low stock and invalid status changes
-- [ ] Postman requests for every order endpoint
-- [ ] Sample orders in MongoDB
-- [ ] One innovation feature (e.g. an order status timeline)
+- [x] Unit tests for the Order service, including low stock and invalid status changes
+- [x] Postman requests for every order endpoint
+- [x] Sample orders in MongoDB
+- [x] One innovation feature: an order status timeline
 
 ---
 

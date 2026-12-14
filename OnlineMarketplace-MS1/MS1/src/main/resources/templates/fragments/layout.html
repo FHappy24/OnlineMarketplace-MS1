@@ -12,8 +12,7 @@
       <head th:replace="~{fragments/layout :: head('Products')}"></head>
       <aside th:replace="~{fragments/layout :: sidebar('products')}"></aside>
 
-    When a teammate finishes Customers or Orders, remove the "Soon" label
-    from that menu item below.
+    Order pages are wired up. The "Soon" label stays off those links.
 -->
 <html xmlns:th="http://www.thymeleaf.org">
 
@@ -46,8 +45,8 @@
 
         <div class="nav-section">Customers and orders</div>
         <a th:href="@{/customers}" th:classappend="${active == 'customers'} ? 'active'">Customer profiles</a>
-        <a th:href="@{/orders/new}" th:classappend="${active == 'place-order'} ? 'active'">Place an order <span class="soon">Soon</span></a>
-        <a th:href="@{/orders}" th:classappend="${active == 'orders'} ? 'active'">Order history <span class="soon">Soon</span></a>
+        <a th:href="@{/orders/new}" th:classappend="${active == 'place-order'} ? 'active'">Place an order</a>
+        <a th:href="@{/orders}" th:classappend="${active == 'orders'} ? 'active'">Order history</a>
     </nav>
 
     <div class="sidebar-footer">

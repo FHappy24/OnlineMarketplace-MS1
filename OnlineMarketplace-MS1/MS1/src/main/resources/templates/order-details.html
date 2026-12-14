@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!--
+    COMP303 Group Project - Online Marketplace Management System (Group 3)
+    Author: Ildaphonse Cornolius (300699371)
+    Submission date: December 14, 2026
+
+    order-details.html - One order: lines, total, status changes and the
+    status timeline (innovation feature).
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Order')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('orders')}"></aside>
+
+    <main class="main">
+        <div class="breadcrumb">
+            <a th:href="@{/orders}">Order history</a> /
+            <span th:text="${customerName}">Order</span>
+        </div>
+
+        <header class="page-header">
+            <div>
+                <h1 th:text="${customerName} + '\'s order'">Order</h1>
+                <p th:text="${order.orderDateLabel}">Date</p>
+            </div>
+            <span class="badge" th:if="${order.status != null}"
+                  th:classappend="'badge-' + ${order.status}"
+                  th:text="${order.status.label()}">Placed</span>
+        </header>
+
+        <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+        <section class="panel">
+            <h2>Items</h2>
+            <div class="table-wrap">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th class="num">Qty</th>
+                            <th class="num">Price</th>
+                            <th class="num">Line total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${order.items}">
+                            <td>
+                                <a class="cell-strong" th:href="@{/products/{id}(id=${item.productId})}"
+                                   th:text="${item.productName ?: item.productId}">Product</a>
+                            </td>
+                            <td class="num" th:text="${item.quantity}">1</td>
+                            <td class="num" th:text="${'$' + #numbers.formatDecimal(item.unitPrice, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                            <td class="num" th:text="${'$' + #numbers.formatDecimal(item.lineTotal, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p style="margin-top: 14px;">
+                <strong>Total </strong>
+                <span class="price" th:text="${'$' + #numbers.formatDecimal(order.totalAmount, 1, 'COMMA', 2, 'POINT')}">$0.00</span>
+            </p>
+            <p><strong>Ship to </strong><span th:text="${order.shippingAddress}">Address</span></p>
+        </section>
+
+        <section class="panel" th:if="${order.status != null and order.status.name() != 'DELIVERED' and order.status.name() != 'CANCELLED'}">
+            <h2>Update this order</h2>
+            <form th:action="@{/orders/{id}/status(id=${order.id})}" method="post" class="toolbar">
+                <div class="field">
+                    <label for="status">Next status</label>
+                    <select id="status" name="status">
+                        <option th:each="s : ${nextStatuses}"
+                                th:if="${s.name() != 'CANCELLED'}"
+                                th:value="${s}" th:text="${s.label()}"></option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Update status</button>
+            </form>
+
+            <form th:action="@{/orders/{id}/shipping(id=${order.id})}" method="post" class="toolbar">
+                <div class="field" style="min-width: 16rem;">
+                    <label for="shippingAddress">Shipping address</label>
+                    <input id="shippingAddress" name="shippingAddress" type="text"
+                           th:value="${order.shippingAddress}" required>
+                </div>
+                <button type="submit" class="btn btn-secondary">Save address</button>
+            </form>
+
+            <form th:action="@{/orders/{id}/cancel(id=${order.id})}" method="post" class="inline-form">
+                <button type="submit" class="btn btn-danger"
+                        onclick="return confirm('Cancel this order and put the items back in stock?')">
+                    Cancel order
+                </button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Status timeline</h2>
+            <p>Each change is kept, so you can see how this order moved.</p>
+            <ol class="timeline" th:if="${order.timeline != null}">
+                <li th:each="step : ${order.timeline}">
+                    <span class="badge" th:classappend="'badge-' + ${step.status}"
+                          th:text="${step.status.label()}">Placed</span>
+                    <span th:text="${step.changedAtLabel}">time</span>
+                </li>
+            </ol>
+        </section>
+    </main>
+</div>
+</body>
+</html>

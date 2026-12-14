@@ -3,6 +3,8 @@
  * Student Number: 301195706
  * Submission Date: December 14, 2026
  * COMP303 - Group 3 Project
+ *
+ * Order routes added by Ildaphonse Cornolius (300699371), December 14, 2026.
  */
 import SellerList from "./pages/SellerList";
 import { useState } from "react";
@@ -23,6 +25,9 @@ import ProductList from "./pages/ProductList";
 import ProductForm from "./pages/ProductForm";
 import ProductDetails from "./pages/ProductDetails";
 import ProductsBySeller from "./pages/ProductsBySeller";
+import OrderList from "./pages/OrderList";
+import OrderForm from "./pages/OrderForm";
+import OrderDetails from "./pages/OrderDetails";
 
 // Shared navigation for all marketplace modules.
 function Sidebar({ email, onLogout }) {
@@ -194,9 +199,10 @@ function Placeholder({ title }) {
 		  <Route path="/customers/edit/:id" element={<CustomerForm />} />
 		  <Route path="/customers/:id" element={<CustomerDetails />} />
 
-		  {/* Order Management */}
-		  <Route path="/orders/new" element={<Placeholder title="Place an Order" />} />
-		  <Route path="/orders" element={<Placeholder title="Order History" />} />
+		  {/* Order Management - Ildaphonse Cornolius (300699371) */}
+		  <Route path="/orders/new" element={<OrderForm />} />
+		  <Route path="/orders/:id" element={<OrderDetails />} />
+		  <Route path="/orders" element={<OrderList />} />
 
 		  {/* System Monitoring */}
 		  <Route path="/activity" element={<ApiActivity />} />

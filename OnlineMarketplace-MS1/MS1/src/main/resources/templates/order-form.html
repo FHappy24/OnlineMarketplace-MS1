@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!--
+    COMP303 Group Project - Online Marketplace Management System (Group 3)
+    Author: Ildaphonse Cornolius (300699371)
+    Submission date: December 14, 2026
+
+    order-form.html - Place an order. Quantities above the stock are
+    rejected by OrderService, and the total is calculated on the server.
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Place an order')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('place-order')}"></aside>
+
+    <main class="main">
+        <div class="breadcrumb">
+            <a th:href="@{/orders}">Order history</a> /
+            <span>Place an order</span>
+        </div>
+        <header class="page-header">
+            <div>
+                <h1>Place an order</h1>
+                <p>Pick a customer, enter a quantity for each product, and leave the total to the server. Asking for more than the stock rejects the order.</p>
+            </div>
+        </header>
+
+        <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+        <div class="panel empty" th:if="${#lists.isEmpty(products)}">
+            <h3>Nothing available to order</h3>
+            <p>Add a product that is in stock before placing an order.</p>
+            <a class="btn btn-primary" th:href="@{/products/new}">Add product</a>
+        </div>
+
+        <form class="panel" th:action="@{/orders/save}" method="post" th:unless="${#lists.isEmpty(products)}">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="customerId">Customer</label>
+                    <select id="customerId" name="customerId" required>
+                        <option value="">Choose a customer</option>
+                        <option th:each="c : ${customers}" th:value="${c.id}"
+                                th:text="${c.firstName + ' ' + c.lastName + ' — ' + c.city}"></option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="shippingAddress">Shipping address</label>
+                    <input id="shippingAddress" name="shippingAddress" type="text"
+                           placeholder="Leave blank to use the customer's address">
+                </div>
+            </div>
+
+            <div class="table-wrap" style="margin-top: 18px;">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th class="num">Price</th>
+                            <th class="num">In stock</th>
+                            <th class="num">Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="product : ${products}">
+                            <td>
+                                <span class="cell-strong" th:text="${product.name}">Product</span>
+                                <span class="cell-sub" th:text="${product.description}"></span>
+                            </td>
+                            <td class="num" th:text="${'$' + #numbers.formatDecimal(product.price, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                            <td class="num" th:text="${product.quantity}">0</td>
+                            <td class="num">
+                                <input type="number" min="0" value="0"
+                                       th:name="'qty_' + ${product.id}" style="width: 5rem;">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="actions" style="margin-top: 16px;">
+                <button type="submit" class="btn btn-primary">Place order</button>
+                <a class="btn btn-secondary" th:href="@{/orders}">Cancel</a>
+            </div>
+        </form>
+    </main>
+</div>
+</body>
+</html>

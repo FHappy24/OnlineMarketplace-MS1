@@ -254,10 +254,23 @@ th.num { text-align: right; }
     border-radius: 999px;
     white-space: nowrap;
 }
-.badge-AVAILABLE, .badge-Active { background: var(--green-tint); color: var(--green-dark); }
+.badge-AVAILABLE, .badge-Active, .badge-DELIVERED { background: var(--green-tint); color: var(--green-dark); }
 .badge-OUT_OF_STOCK { background: var(--brick-tint); color: var(--brick); }
-.badge-DISCONTINUED, .badge-Inactive { background: #eceff3; color: #5b6678; }
+.badge-DISCONTINUED, .badge-Inactive, .badge-CANCELLED { background: #eceff3; color: #5b6678; }
+.badge-PLACED { background: var(--tag-tint); color: #8a5a00; }
+.badge-PROCESSING { background: #e8eefb; color: #243e86; }
+.badge-SHIPPED { background: #e5f4fb; color: #0c5874; }
 .badge-cat { background: #eef1f6; color: var(--ink-soft); }
+
+.timeline { list-style: none; margin: 12px 0 0; padding: 0; }
+.timeline li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0 8px 14px;
+    border-left: 3px solid var(--line);
+}
+.timeline li:last-child { border-left-color: var(--green); }
 
 /* ---------- Low-stock strip (innovation feature) ---------- */
 .stock-strip {

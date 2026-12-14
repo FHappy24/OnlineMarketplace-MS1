@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!--
+    COMP303 Group Project - Online Marketplace Management System (Group 3)
+    Author: Ildaphonse Cornolius (300699371)
+    Submission date: December 14, 2026
+
+    orders.html - Order history. Pick a customer to see only their orders.
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Order history')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('orders')}"></aside>
+
+    <main class="main">
+        <header class="page-header">
+            <div>
+                <h1>Order history</h1>
+                <p>Follow orders from placed to delivered, or open one customer's history.</p>
+            </div>
+            <a class="btn btn-primary" th:href="@{/orders/new}">Place an order</a>
+        </header>
+
+        <div class="toolbar">
+            <form th:action="@{/orders}" method="get">
+                <div class="field">
+                    <label for="customerId">Customer</label>
+                    <select id="customerId" name="customerId">
+                        <option value="">All customers</option>
+                        <option th:each="c : ${customers}" th:value="${c.id}"
+                                th:text="${c.firstName + ' ' + c.lastName}"
+                                th:selected="${c.id == selectedCustomerId}"></option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-secondary">Show orders</button>
+                <a class="btn btn-secondary" th:href="@{/orders}"
+                   th:if="${selectedCustomerId != null and selectedCustomerId != ''}">Clear</a>
+            </form>
+        </div>
+
+        <section class="panel panel-flush">
+            <div class="empty" th:if="${#lists.isEmpty(orders)}">
+                <h3>No orders yet</h3>
+                <p>Place an order to see it here. The total is calculated from the product prices.</p>
+                <a class="btn btn-primary" th:href="@{/orders/new}">Place an order</a>
+            </div>
+
+            <div class="table-wrap" th:unless="${#lists.isEmpty(orders)}">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th>Placed</th>
+                            <th>Customer</th>
+                            <th class="num">Items</th>
+                            <th class="num">Total</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="order : ${orders}">
+                            <td th:text="${order.orderDateLabel}">Dec 14, 2026</td>
+                            <td>
+                                <a th:href="@{/orders(customerId=${order.customerId})}"
+                                   th:text="${customerNames[order.customerId] ?: 'Unknown customer'}">Customer</a>
+                            </td>
+                            <td class="num" th:text="${order.items != null ? #lists.size(order.items) : 0}">1</td>
+                            <td class="num" th:text="${'$' + #numbers.formatDecimal(order.totalAmount, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                            <td>
+                                <span class="badge" th:if="${order.status != null}"
+                                      th:classappend="'badge-' + ${order.status}"
+                                      th:text="${order.status.label()}">Placed</span>
+                            </td>
+                            <td>
+                                <a class="btn btn-secondary btn-sm" th:href="@{/orders/{id}(id=${order.id})}">View</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

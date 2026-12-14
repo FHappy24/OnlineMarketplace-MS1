@@ -15,7 +15,7 @@ A microservices-based online marketplace where sellers manage their products and
 | **1 – Seller, Eureka & Security** | Farzana Happy | 301340971 | [@FHappy24](https://github.com/FHappy24) | MS1 complete |
 | **2 – Product** | Fatima Dabbous | 301368242 | [@fdebugging](https://github.com/fdebugging) | Complete (MS1, MS2, React) |
 | **3 – Customer & Project Setup** | Shusant | 301195706 | [@shusant1](https://github.com/shusant1) | Not started |
-| **4 – Order & Business Rules** | Ildaphonse Cornolius | 300699371 | [@ilda-cornolius](https://github.com/ilda-cornolius) | Not started |
+| **4 – Order & Business Rules** | Ildaphonse Cornolius | 300699371 | [@ilda-cornolius](https://github.com/ilda-cornolius) | Complete (MS1, MS2, React) |
 
 Each member owns one entity across every layer (MS1, MS2 and React) plus one shared responsibility. The full task checklist for each role is in **[docs/ROLES.md](docs/ROLES.md)**.
 
@@ -135,9 +135,31 @@ The same product endpoints are available through **MS2** at `http://localhost:80
 
 **Stock methods for Orders (Role 4):** inject `ProductService` and use `checkStock(id, qty)`, `decreaseStock(id, qty)` (returns 409 if there isn't enough stock) and `increaseStock(id, qty)` (for cancelled orders).
 
-### Customer API (Role 3) · Order API (Role 4)
+### Customer API (Role 3)
 
-*To be added.*
+Customer endpoints are `/api/customers` on MS1 and the same paths on MS2.
+
+### Order API (Role 4)
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/api/orders` | Get all orders, newest first | Any logged-in user |
+| GET | `/api/orders/{id}` | Get an order by ID | Any logged-in user |
+| GET | `/api/orders/customer/{customerId}` | That customer's order history | Any logged-in user |
+| POST | `/api/orders` | Place an order (201). Total is calculated. 409 if stock is short | ADMIN, CUSTOMER |
+| PUT | `/api/orders/{id}` | Update the shipping address. Lines can change only while Placed | ADMIN, CUSTOMER |
+| PATCH | `/api/orders/{id}/status?status=` | Placed → Processing → Shipped → Delivered. Other jumps return 400 | ADMIN, CUSTOMER |
+| POST | `/api/orders/{id}/cancel` | Cancel and put the stock back | ADMIN, CUSTOMER |
+
+The same order endpoints are available through **MS2** at `http://localhost:8082/api/orders/...`. React uses MS2, not MS1.
+
+**Order fields:** `id`, `customerId`, `items` (`productId`, `productName`, `quantity`, `unitPrice`, `lineTotal`), `totalAmount`, `orderDate`, `shippingAddress`, `status`, `timeline`. Collection: `orders`.
+
+- **Statuses:** `PLACED`, `PROCESSING`, `SHIPPED`, `DELIVERED`, `CANCELLED`.
+- A blank shipping address is filled from the customer.
+- If one line in the order cannot be filled, earlier lines are put back and the order is not saved.
+- **Innovation:** `timeline` keeps each status and the time it changed. The order page shows it in Thymeleaf and React.
+- **Sample data:** if there are no orders yet, startup places one order for 1 unit of the first in-stock product (and registers Alex Morgan only when there is no customer).
 
 ### Thymeleaf pages
 
@@ -150,6 +172,9 @@ The same product endpoints are available through **MS2** at `http://localhost:80
 | Product management (list, search, filter by seller, low-stock alert) | `/products` | Any logged-in user to view; ADMIN / SELLER to change |
 | Add / edit product | `/products/new`, `/products/edit/{id}` | ADMIN, SELLER |
 | Product details (update quantity and status) | `/products/{id}` | Any logged-in user to view; ADMIN / SELLER to change |
+| Order history (optional `?customerId=`) | `/orders` | Any logged-in user to view |
+| Place an order | `/orders/new` | ADMIN, CUSTOMER |
+| Order details (status, cancel, timeline) | `/orders/{id}` | Any logged-in user to view; ADMIN / CUSTOMER to change |
 
 ---
 
@@ -188,6 +213,9 @@ mvn test
 | `ProductServiceTest` | 19 | Product business logic, stock rules, seller check (Mockito + StepVerifier) |
 | `ProductControllerTest` | 14 | Product REST endpoints, status codes, validation (WebTestClient) |
 | `ProductGatewayServiceTest` (MS2) | 12 | Product gateway: login forwarding, query params, MS1 status codes and errors passed through to React |
+| `OrderServiceTest` | 12 | Order total, stock rollback, invalid status, cancel puts stock back |
+| `OrderControllerTest` | 8 | Order REST endpoints, 201, 400 validation, 404 |
+| `OrderGatewayServiceTest` (MS2) | 8 | Order gateway: login forwarding, customer path, 409 stock error passed through |
 | `Ms1ApplicationTests` | 1 | Application context loads |
 
 ---
