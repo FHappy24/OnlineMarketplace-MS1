@@ -10,8 +10,8 @@ Each person owns one entity across every project, plus one shared job.
 |---|---|---|---|
 | 1 – Seller + Eureka + Security | Farzana Happy | 301340971 | FHappy24 |
 | 2 – Product | Fatima Dabbous | 301368242 | fdebugging |
-| 3 – Customer + Project Setup | Shusant | 301195706 | shusant1 |
-| 4 – Order + Business Rules | Ildaphonse Cornolius | 300699371 | ilda.cornolius |
+| 3 – Customer + Project Setup | Shusant Tamang | 301195706 | shusant1 |
+| 4 – Order + Business Rules | Ildaphonse Cornolius | 300699371 | ilda-cornolius |
 
 ---
 
@@ -19,8 +19,8 @@ Each person owns one entity across every project, plus one shared job.
 
 **Eureka Server**
 - [x] Create the Eureka Server project with `@EnableEurekaServer`
-- [ ] Register MS1 and MS2 with it (MS1 done; MS2 not created yet)
-      
+- [x] Register MS1 and MS2 with it
+
 **Microservice 1 – Seller**
 - [x] Seller entity: ID, seller name, business name, email, phone, business address, registration date, status (Active / Inactive)
 - [x] Validation on required fields and `@Email` on email
@@ -68,7 +68,12 @@ Each person owns one entity across every project, plus one shared job.
 **Extra work for the team**
 - [x] HTTP Basic in MS1 so MS2 can call the REST API (Role 1 open item)
 - [x] Fixed `Ms1ApplicationTests` (wrong package)
-- [x] README rewrite and this roles checklist
+- [x] README and this roles checklist, including the final README for submission
+
+**Taken over from Role 3 (final responsibilities)**
+- [x] Merge everyone's Postman requests into one collection: `postman/Group 3 - Online Marketplace (Full System Integration).postman_collection.json` (129 requests, 217 checks)
+- [x] Full group integration testing: an end-to-end Postman run through MS2 across every role, run on the final code with every check passing
+- [x] Final documentation review: README, this checklist and the Postman folder
 
 **Microservice 2 – Product endpoints**
 - [x] `/api/products` via WebClient: get all, get by ID, by seller, search, low-stock, add, update, quantity, status, delete (`ProductGatewayController`, `ProductGatewayService`)
@@ -82,7 +87,7 @@ Each person owns one entity across every project, plus one shared job.
 
 **Testing and data**
 - [x] Unit tests for the Product service and controller (33 tests in MS1) and the MS2 product gateway (12 tests)
-- [x] Postman requests for every product endpoint, in MS1 and through MS2 (27 requests, 49 checks – `postman/` folder)
+- [x] Postman requests for every product endpoint, in MS1 and through MS2 (27 requests, 49 checks – `postman/per-role/`)
 - [x] Sample products in MongoDB
 - [x] One innovation feature: low-stock alert
 
@@ -123,7 +128,6 @@ Each person owns one entity across every project, plus one shared job.
 - [x] Postman Customer API collection (29 requests)
 - [x] Sample customers in local MongoDB
 - [x] End-to-end integration testing for Customer module
-- [ ] Merge everyone's Postman requests into one collection
 
 **Innovation feature**
 - [x] Automatic API request logging in MS2
@@ -133,8 +137,6 @@ Each person owns one entity across every project, plus one shared job.
 - [x] Request statistics, response times and status filters
 
 **Final responsibilities**
-- [ ] Full group integration testing
-- [ ] Final documentation review
 - [ ] Individual reflection report
 - [ ] Presentation preparation
 

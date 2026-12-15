@@ -2,22 +2,22 @@
 
 **COMP303 – Enterprise Application Development · Group 3 · Fall 2026**
 
-A microservices-based online marketplace where sellers manage their products and customers browse products and place orders. Built with **Spring Boot WebFlux**, **Reactive MongoDB**, **Netflix Eureka**, **Spring Security**, **Thymeleaf** and **React**.
+A microservices-based online marketplace. Admins manage sellers, products, customers and orders; sellers list products; customers place orders that check and reduce stock and move from placed to delivered. Built with **Spring Boot WebFlux**, **Reactive MongoDB**, **Netflix Eureka**, **Spring Security**, **Thymeleaf** and **React**.
 
-> **Due:** Monday, December 14, 2026 at 11:59 pm · **Presentation:** December 15, 2026
+> **Due:** Monday, December 14, 2026 at 11:59 pm · **Presentation:** Tuesday, December 15, 2026
 
 ---
 
 ## Team
 
-| Role | Member | Student # | GitHub | Status |
-|---|---|---|---|---|
-| **1 – Seller, Eureka & Security** | Farzana Happy | 301340971 | [@FHappy24](https://github.com/FHappy24) | MS1 complete |
-| **2 – Product** | Fatima Dabbous | 301368242 | [@fdebugging](https://github.com/fdebugging) | Complete (MS1, MS2, React) |
-| **3 – Customer & Project Setup** | Shusant | 301195706 | [@shusant1](https://github.com/shusant1) | Not started |
-| **4 – Order & Business Rules** | Ildaphonse Cornolius | 300699371 | [@ilda-cornolius](https://github.com/ilda-cornolius) | Complete (MS1, MS2, React) |
+| Role | Member | Student # | GitHub |
+|---|---|---|---|
+| **1 – Seller, Eureka & Security** | Farzana Happy | 301340971 | [@FHappy24](https://github.com/FHappy24) |
+| **2 – Product** | Fatima Dabbous | 301368242 | [@fdebugging](https://github.com/fdebugging) |
+| **3 – Customer & Project Setup** | Shusant Tamang | 301195706 | [@shusant1](https://github.com/shusant1) |
+| **4 – Order & Business Rules** | Ildaphonse Cornolius | 300699371 | [@ilda-cornolius](https://github.com/ilda-cornolius) |
 
-Each member owns one entity across every layer (MS1, MS2 and React) plus one shared responsibility. The full task checklist for each role is in **[docs/ROLES.md](docs/ROLES.md)**.
+Each member owns one entity across every layer (MS1, MS2 and React) plus one shared responsibility. The task checklist for each role, with who completed each item, is in **[docs/ROLES.md](docs/ROLES.md)**. The full-system Postman collection, group integration testing and this README were done by Fatima Dabbous.
 
 ---
 
@@ -25,34 +25,36 @@ Each member owns one entity across every layer (MS1, MS2 and React) plus one sha
 
 ```mermaid
 flowchart LR
-    R[React client<br/>:3000] -->|REST| M2[MS2 – API Gateway<br/>:8082]
-    M2 -->|WebClient via Eureka| M1[MS1 – Marketplace Service<br/>:8081]
+    R[React client<br/>:3000] -->|REST + Axios| M2[MS2 – API Gateway<br/>:8082]
+    M2 -->|WebClient, http://ms1 via Eureka| M1[MS1 – Marketplace Service<br/>:8081]
     M1 --> DB[(MongoDB<br/>marketplace)]
+    M2 -->|API activity logs| DB
     B[Browser] -->|Thymeleaf pages| M1
     M1 -. registers .-> E[Eureka Server<br/>:8761]
     M2 -. registers .-> E
 ```
 
-| Project | Folder | Port | Eureka name | Status |
-|---|---|---|---|---|
-| Eureka Discovery Server | `eureka-server/` | 8761 | `eureka-server` | Done |
-| MS1 – Marketplace Service (REST + Thymeleaf) | `MS1/` | 8081 | `ms1` | In progress |
-| MS2 – API Gateway for React | *not created yet* | 8082 | — | Not started |
-| React client | *not created yet* | 3000 | — | Not started |
+| Project | Folder | Port | Eureka name |
+|---|---|---|---|
+| Eureka Discovery Server | `OnlineMarketplace-MS1/eureka-server/` | 8761 | – |
+| MS1 – Marketplace Service (REST API + Thymeleaf) | `OnlineMarketplace-MS1/MS1/` | 8081 | `ms1` |
+| MS2 – API Gateway for React | `OnlineMarketplace-MS1/MS2/` | 8082 | `ms2` |
+| React client | `OnlineMarketplace-MS1/react-client/` | 3000 | – |
 
-React only talks to MS2, and MS2 forwards requests to MS1 using WebClient. React never calls MS1 directly.
+React only talks to MS2. MS2's `WebClient` is `@LoadBalanced`, and MS1's address is just `http://ms1` (its name in Eureka), so MS2 never needs MS1's real address. MS2 forwards the user's HTTP Basic login and returns MS1's status codes and error messages unchanged.
 
 ---
 
 ## Tech stack
 
 - **Java 17**, **Spring Boot 4.2**, Spring Cloud 2026.0
-- **Spring WebFlux** (reactive REST, `Mono` / `Flux`)
+- **Spring WebFlux** (reactive REST, `Mono` / `Flux`) and **WebClient**
 - **Reactive MongoDB** (`ReactiveMongoRepository`)
-- **Spring Security** (form login, role-based access)
-- **Netflix Eureka** (service discovery)
+- **Spring Security** (form login for pages, HTTP Basic for services and Postman, role-based access)
+- **Netflix Eureka** (service discovery and load balancing)
 - **Thymeleaf** (server-side pages in MS1)
-- **JUnit 5, Mockito, StepVerifier, WebTestClient** (testing)
+- **React 19 + Vite + Axios** (client)
+- **JUnit 5, Mockito, StepVerifier, WebTestClient** and **Postman** (testing)
 
 ---
 
@@ -62,179 +64,213 @@ React only talks to MS2, and MS2 forwards requests to MS1 using WebClient. React
 
 - JDK 17 or newer
 - Maven (bundled with Eclipse / Spring Tools)
-- MongoDB running on `localhost:27017`
+- MongoDB running on `localhost:27017` (database `marketplace`, created automatically)
+- Node.js 20 or newer (for React)
 
 ### Run order
 
-Start the services **in this order**, because MS1 registers with Eureka when it starts:
+Start everything **in this order**:
 
-1. **MongoDB** – make sure it is running
-2. **Eureka** – run `EurekaServerApplication`, then check http://localhost:8761
-3. **MS1** – run `Ms1Application`; it should appear on the Eureka dashboard within ~30 seconds
+1. **MongoDB** – make sure it's running.
+2. **Eureka** – run `EurekaServerApplication`, then open http://localhost:8761.
+3. **MS1** – run `Ms1Application`.
+4. **MS2** – run `Ms2Application`. Both MS1 and MS2 should show as UP on the Eureka dashboard within about 30 seconds.
+5. **React**:
+   ```bash
+   cd OnlineMarketplace-MS1/react-client
+   npm install      # first time only
+   npm run dev
+   ```
+   Then open http://localhost:3000.
 
-In Eclipse: right-click the application class → **Run As → Spring Boot App**.
-From a terminal: `mvn spring-boot:run` inside the project folder.
+In Eclipse: right-click the application class → **Run As → Spring Boot App**. From a terminal: `mvn spring-boot:run` inside the project folder.
 
 ### Log in
 
-Open http://localhost:8081/login.
+The same accounts work on the Thymeleaf pages (http://localhost:8081/login), in React and in Postman.
 
 | Role | Email | Password |
 |---|---|---|
 | ADMIN | `admin@marketplace.com` | `Admin@123` |
 | SELLER | `sarah@gmail.com` / `michael@brown.com` | `Seller@123` |
 
-Seller logins are only created if a seller with that email already exists. Add the seller first (as ADMIN), then restart MS1.
-
 ### Sample data
 
-- **Accounts:** the ADMIN account is created on startup (`DataInitializer`).
-- **Products:** 8 sample products are added on startup if the products collection is empty **and** at least one seller exists (`ProductDataInitializer`). Add a seller, then restart MS1.
+All sample data is added automatically on startup when the collection is empty:
+
+- **Accounts:** the ADMIN account, plus seller logins for Sarah and Michael once sellers with those emails exist (`DataInitializer`)
+- **Products:** 8 sample products, some low on stock (`ProductDataInitializer`)
+- **Orders:** one sample order for 1 unit of the first in-stock product, registering a demo customer (Alex Morgan) only if there are no customers yet (`OrderDataInitializer`)
+
+Products need a seller, and orders need products. On a brand-new database, add a seller (as ADMIN), then restart MS1 to get every sample.
 
 ---
 
-## MS1 – Marketplace Service
+## REST API – MS1 (`http://localhost:8081`)
 
-**Base URL:** `http://localhost:8081` · **Database:** `marketplace`
+Every endpoint below is also available through **MS2** at `http://localhost:8082` with the same path; that's what React uses.
 
-### Seller API (Role 1)
+### Sellers (Role 1)
 
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
-| GET | `/api/sellers` | Get all sellers | ADMIN |
-| GET | `/api/sellers/{id}` | Get a seller by ID | ADMIN |
+| GET | `/api/sellers` | All sellers | ADMIN |
+| GET | `/api/sellers/{id}` | One seller | ADMIN |
 | POST | `/api/sellers` | Create a seller | ADMIN |
 | PUT | `/api/sellers/{id}` | Update a seller | ADMIN |
 | DELETE | `/api/sellers/{id}` | Delete a seller | ADMIN |
-| GET | `/api/seller/profile` | Get the logged-in seller's profile | SELLER |
+| GET | `/api/seller/profile` | The logged-in seller's profile | SELLER |
 
-**Seller fields:** `id`, `name`, `businessName`, `email`, `phone`, `businessAddress`, `registrationDate`, `status` (`Active` / `Inactive`). Collection: `sellers`.
+**Fields:** `id`, `name`, `businessName`, `email`, `phone`, `businessAddress`, `registrationDate`, `status` (`Active` / `Inactive`).
 
-### Product API (Role 2)
+### Products (Role 2)
 
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
-| GET | `/api/products` | Get all products | Any logged-in user |
-| GET | `/api/products/{id}` | Get a product by ID | Any logged-in user |
-| GET | `/api/products/seller/{sellerId}` | Get products by seller | Any logged-in user |
+| GET | `/api/products` | All products | Any logged-in user |
+| GET | `/api/products/{id}` | One product | Any logged-in user |
+| GET | `/api/products/seller/{sellerId}` | A seller's products | Any logged-in user |
 | GET | `/api/products/search?name=&category=` | Search by name and/or category | Any logged-in user |
 | GET | `/api/products/low-stock?threshold=5` | Low-stock alert | Any logged-in user |
 | POST | `/api/products` | Create a product | ADMIN, SELLER |
 | PUT | `/api/products/{id}` | Update a product | ADMIN, SELLER |
-| PATCH | `/api/products/{id}/quantity?quantity=` | Update quantity only | ADMIN, SELLER |
-| PATCH | `/api/products/{id}/status?status=` | Update status only | ADMIN, SELLER |
+| PATCH | `/api/products/{id}/quantity?quantity=` | Update the quantity only | ADMIN, SELLER |
+| PATCH | `/api/products/{id}/status?status=` | Update the status only | ADMIN, SELLER |
 | DELETE | `/api/products/{id}` | Delete a product | ADMIN, SELLER |
 
-The same product endpoints are available through **MS2** at `http://localhost:8082/api/products/...` (this is what React uses). MS2 forwards the login and returns MS1's status codes and error messages unchanged.
+**Fields:** `id`, `name`, `description`, `category`, `price`, `quantity`, `imageUrl` (optional), `sellerId`, `status`. Categories: `ELECTRONICS`, `CLOTHING`, `BOOKS`, `HOME`, `SPORTS`, `TOYS`, `BEAUTY`, `OTHER`. Statuses: `AVAILABLE`, `OUT_OF_STOCK` (both follow the quantity automatically) and `DISCONTINUED`.
 
-**Product fields:** `id`, `name`, `description`, `category`, `price`, `quantity`, `imageUrl` (optional), `sellerId`, `status`. Collection: `products`.
-
-- **Categories:** `ELECTRONICS`, `CLOTHING`, `BOOKS`, `HOME`, `SPORTS`, `TOYS`, `BEAUTY`, `OTHER`
-- **Statuses:** `AVAILABLE`, `OUT_OF_STOCK`, `DISCONTINUED`. Available / Out of Stock follow the quantity automatically.
-- A product must belong to an existing seller (checked with `SellerService`).
-
-**Stock methods for Orders (Role 4):** inject `ProductService` and use `checkStock(id, qty)`, `decreaseStock(id, qty)` (returns 409 if there isn't enough stock) and `increaseStock(id, qty)` (for cancelled orders).
-
-### Customer API (Role 3)
-
-Customer endpoints are `/api/customers` on MS1 and the same paths on MS2.
-
-### Order API (Role 4)
+### Customers (Role 3)
 
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
-| GET | `/api/orders` | Get all orders, newest first | Any logged-in user |
-| GET | `/api/orders/{id}` | Get an order by ID | Any logged-in user |
-| GET | `/api/orders/customer/{customerId}` | That customer's order history | Any logged-in user |
-| POST | `/api/orders` | Place an order (201). Total is calculated. 409 if stock is short | ADMIN, CUSTOMER |
-| PUT | `/api/orders/{id}` | Update the shipping address. Lines can change only while Placed | ADMIN, CUSTOMER |
-| PATCH | `/api/orders/{id}/status?status=` | Placed → Processing → Shipped → Delivered. Other jumps return 400 | ADMIN, CUSTOMER |
+| GET | `/api/customers` | All customers | ADMIN |
+| GET | `/api/customers/{id}` | One customer | ADMIN |
+| POST | `/api/customers` | Register a customer (duplicate emails return 409) | ADMIN |
+| PUT | `/api/customers/{id}` | Update a customer | ADMIN |
+| DELETE | `/api/customers/{id}` | Delete a customer | ADMIN |
+
+**Fields:** `id`, `firstName`, `lastName`, `email`, `phone`, `shippingAddress`, `city`, `country`.
+
+### Orders (Role 4)
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/api/orders` | All orders, newest first | Any logged-in user |
+| GET | `/api/orders/{id}` | One order | Any logged-in user |
+| GET | `/api/orders/customer/{customerId}` | A customer's order history | Any logged-in user |
+| POST | `/api/orders` | Place an order (201) | ADMIN, CUSTOMER |
+| PUT | `/api/orders/{id}` | Update the shipping address; the items can change only while PLACED | ADMIN, CUSTOMER |
+| PATCH | `/api/orders/{id}/status?status=` | Move to the next status | ADMIN, CUSTOMER |
 | POST | `/api/orders/{id}/cancel` | Cancel and put the stock back | ADMIN, CUSTOMER |
 
-The same order endpoints are available through **MS2** at `http://localhost:8082/api/orders/...`. React uses MS2, not MS1.
+Place an order with:
 
-**Order fields:** `id`, `customerId`, `items` (`productId`, `productName`, `quantity`, `unitPrice`, `lineTotal`), `totalAmount`, `orderDate`, `shippingAddress`, `status`, `timeline`. Collection: `orders`.
+```json
+{ "customerId": "…", "items": [ { "productId": "…", "quantity": 2 } ], "shippingAddress": "optional" }
+```
 
-- **Statuses:** `PLACED`, `PROCESSING`, `SHIPPED`, `DELIVERED`, `CANCELLED`.
-- A blank shipping address is filled from the customer.
-- If one line in the order cannot be filled, earlier lines are put back and the order is not saved.
-- **Innovation:** `timeline` keeps each status and the time it changed. The order page shows it in Thymeleaf and React.
-- **Sample data:** if there are no orders yet, startup places one order for 1 unit of the first in-stock product (and registers Alex Morgan only when there is no customer).
+**Business rules:**
+- The customer must exist (404), and every product must exist (404) and have enough stock (409). If one item can't be filled, the items already reserved are put back and the order is not saved.
+- Stock is reduced with `ProductService.decreaseStock()`, and put back with `increaseStock()` when an order is cancelled.
+- The total is worked out from each product's current price; each item keeps its name, unit price and line total.
+- Status only moves **PLACED → PROCESSING → SHIPPED → DELIVERED**, and an order can be **CANCELLED** any time before it's delivered. Any other change returns 400.
+- If no shipping address is given, the customer's address and city are used.
+- Delivered and cancelled orders can't be changed.
+- **Innovation feature – status timeline:** every status change is recorded with its time in `timeline` and shown on the order details page in Thymeleaf and React.
 
-### Thymeleaf pages
+**Fields:** `id`, `customerId`, `items` (`productId`, `productName`, `quantity`, `unitPrice`, `lineTotal`), `totalAmount`, `orderDate`, `shippingAddress`, `status`, `timeline`.
+
+### MS2-only endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/auth/check` | Checks a login (used by the React login page) |
+| GET | `/api/test/ms1` | Checks MS2 can reach MS1 through Eureka |
+| GET | `/api/activity-logs` | **Innovation feature (Role 3):** every request MS2 handled, with status and response time |
+
+---
+
+## Thymeleaf pages (MS1)
 
 | Page | URL | Access |
 |---|---|---|
 | Login | `/login` | Public |
 | Dashboard | `/dashboard` | Any logged-in user |
-| Seller management | `/sellers` | ADMIN |
+| Sellers (list, add, edit, view, delete) | `/sellers` | ADMIN |
 | My seller profile | `/seller/profile` | SELLER |
-| Product management (list, search, filter by seller, low-stock alert) | `/products` | Any logged-in user to view; ADMIN / SELLER to change |
-| Add / edit product | `/products/new`, `/products/edit/{id}` | ADMIN, SELLER |
-| Product details (update quantity and status) | `/products/{id}` | Any logged-in user to view; ADMIN / SELLER to change |
-| Order history (optional `?customerId=`) | `/orders` | Any logged-in user to view |
+| Products (list, search, by seller, low-stock alert) | `/products` | Any logged-in user to view; ADMIN / SELLER to change |
+| Add / edit / view a product | `/products/new`, `/products/edit/{id}`, `/products/{id}` | ADMIN, SELLER |
+| Customers (list, register, edit, view) | `/customers` | ADMIN |
+| Order history (filter by customer) | `/orders` | Any logged-in user |
 | Place an order | `/orders/new` | ADMIN, CUSTOMER |
-| Order details (status, cancel, timeline) | `/orders/{id}` | Any logged-in user to view; ADMIN / CUSTOMER to change |
+| Order details, status timeline and actions | `/orders/{id}` | Any logged-in user to view; ADMIN / CUSTOMER to change |
+
+## React pages
+
+Sellers, products (list, search, add/edit, details with stock updates, products by seller), customers (list, register, edit, details), orders (place an order with a running total, order history, order details with the status timeline) and API Activity.
 
 ---
 
 ## Security
 
-MS1 uses Spring Security with **form login** and **session-based authentication**.
+Spring Security with **form login** for the Thymeleaf pages and **HTTP Basic** for MS2, React and Postman.
 
 | Role | Can access |
 |---|---|
-| ADMIN | Seller management, product management, dashboard |
+| ADMIN | Everything |
 | SELLER | Own seller profile, product management, dashboard |
-| CUSTOMER | Dashboard, viewing products |
+| CUSTOMER | Dashboard, viewing products, placing and managing orders |
+
+Requests without a login return 401; a logged-in user without the right role gets 403.
 
 ## Error handling
 
-All REST errors use the same JSON format, handled by `GlobalExceptionHandler`:
+All REST errors share one JSON format, handled by `GlobalExceptionHandler`:
 
 ```json
-{ "error": "Product not found with id: 123" }
+{ "error": "Not enough stock for 'Desk Lamp': requested 5, available 3" }
 ```
 
-Validation errors return `400` with one message per field, e.g. `{ "price": "Price must be greater than 0" }`.
+Validation errors return 400 with one message per field, e.g. `{ "customerId": "Customer ID is required" }`. MS2 passes these through to React unchanged.
 
 ---
 
 ## Testing
 
-Run the tests from the `MS1` or `MS2` folder:
+### Unit tests
 
-```bash
-mvn test
-```
+Run `mvn test` inside `MS1` or `MS2`. MS1 runs 92 tests and MS2 runs 21, all passing.
 
-| Test class | Tests | Covers |
-|---|---|---|
-| `ProductServiceTest` | 19 | Product business logic, stock rules, seller check (Mockito + StepVerifier) |
-| `ProductControllerTest` | 14 | Product REST endpoints, status codes, validation (WebTestClient) |
-| `ProductGatewayServiceTest` (MS2) | 12 | Product gateway: login forwarding, query params, MS1 status codes and errors passed through to React |
-| `OrderServiceTest` | 12 | Order total, stock rollback, invalid status, cancel puts stock back |
-| `OrderControllerTest` | 8 | Order REST endpoints, 201, 400 validation, 404 |
-| `OrderGatewayServiceTest` (MS2) | 8 | Order gateway: login forwarding, customer path, 409 stock error passed through |
-| `Ms1ApplicationTests` | 1 | Application context loads |
+| Project | Test class | Tests | Covers |
+|---|---|---|---|
+| MS1 | `SellerServiceTest` / `SellerControllerTest` | 9 / 5 | Seller logic and endpoints |
+| MS1 | `ProductServiceTest` / `ProductControllerTest` | 19 / 14 | Product logic, stock rules, endpoints and validation |
+| MS1 | `CustomerServiceTest` / `CustomerControllerTest` | 11 / 13 | Customer logic, duplicate emails, endpoints |
+| MS1 | `OrderServiceTest` / `OrderControllerTest` | 12 / 8 | Totals, stock rollback, invalid status changes, cancel, endpoints |
+| MS1 | `Ms1ApplicationTests` | 1 | The whole application starts (integration) |
+| MS2 | `ProductGatewayServiceTest` / `OrderGatewayServiceTest` | 12 / 8 | Login forwarding, URLs and MS1 errors passed through |
+| MS2 | `Ms2ApplicationTests` | 1 | The gateway starts and registers with Eureka (integration) |
+
+### Postman (`postman/` folder)
+
+**`Group 3 - Online Marketplace (Full System Integration).postman_collection.json`** is the one to run. It tests every entity in MS1 and again through MS2, then runs one end-to-end test through MS2 across every role: seller → product → customer → order → stock drops → delivered → order history. 129 requests and 217 checks, all passing.
+
+1. Start MongoDB, Eureka, MS1 and MS2.
+2. Import the collection into Postman.
+3. Open it and click **Run**. Keep the folders in order, because later folders use IDs saved by earlier ones.
+
+Each folder creates its own test data and deletes its sellers, products and customers afterwards, so it runs on any database. Orders have no delete endpoint, so test orders stay in the database.
+
+Each member's original collection is kept in `postman/per-role/` as their individual testing evidence.
 
 ---
 
 ## Team workflow
 
-1. Pull the latest `main` before you start: `git pull`
+1. Pull the latest `main`: `git pull`
 2. Work on your own branch: `git checkout -b feature/<your-entity>`
 3. Commit under your own name, with clear messages
 4. Push and open a pull request into `main`
-5. Let the team know before you change someone else's files
 
-Every code file must start with the authors' names, student numbers and submission date. Reuse existing entities and services (for example `SellerService`) instead of creating duplicates.
-
----
-
-## Open items
-
-- [ ] **MS2 → MS1 authentication.** MS1 currently only accepts browser form login, so MS2's WebClient calls will be redirected to the login page. Proposed fix: enable HTTP Basic in MS1's `SecurityConfig` and have MS2 send a service account's credentials with each request.
-- [ ] **Create the MS2 and React projects** (Role 3).
-- [ ] **Remove the `target/` build folders from Git** – they were committed earlier and keep showing up as changes. Fix: `git rm -r --cached OnlineMarketplace-MS1/*/target`, then commit.
-- [ ] **Postman collection** with every endpoint.
+Every code file starts with the author's name, student number and the submission date.
