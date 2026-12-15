@@ -1,0 +1,5476 @@
+{
+  "info": {
+    "_postman_id": "e5270c3d-2daa-4b16-97b0-105915e0f7ec",
+    "name": "Group 3 - Online Marketplace (Full System Integration)",
+    "description": "COMP303 Group 3 - Online Marketplace Management System. Submission date: December 14, 2026.\n\nEvery API test in one collection. Run it once with the Collection Runner (in order).\n\n1. Sellers (Role 1 - Farzana Happy)\n    \n2. Products (Role 2 - Fatima Dabbous)\n    \n3. Customers (Role 3 - Shusant Tamang)\n    \n4. Orders (Role 4 - Ildaphonse Cornolius)\n    \n5. Full integration test: one end-to-end run through MS2 across every role\n    \n\nEach folder creates the data it needs and deletes its sellers, products and customers afterwards, so it runs on any database. Orders have no delete endpoint, so test orders stay in the database. Needs MongoDB, Eureka, MS1 and MS2 running. Default login: [admin@marketplace.com](https://mailto:admin@marketplace.com) / Admin@123.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "56074049",
+    "_collection_link": "https://go.postman.co/collection/56074049-e5270c3d-2daa-4b16-97b0-105915e0f7ec?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "1. Sellers (Role 1)",
+      "item": [
+        {
+          "name": "MS1 Seller CRUD and validation",
+          "item": [
+            {
+              "name": "01 Get all sellers",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Response is an array\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms1Url}}/api/sellers",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "sellers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "02 Create temporary seller",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.collectionVariables.set(\"ms1SellerId\", \"\");",
+                      "pm.collectionVariables.set(\"ms1SellerEmail\", \"seller-ms1-\" + pm.variables.replaceIn(\"{{$guid}}\") + \"@example.com\");"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                      "pm.test(\"Seller ID returned\", function () { pm.expect(pm.response.json().id).to.be.a(\"string\").and.not.empty; });",
+                      "if (pm.response.code === 201 && pm.response.json().id) pm.collectionVariables.set(\"ms1SellerId\", pm.response.json().id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Postman Seller\",\n  \"businessName\": \"Postman Test Store\",\n  \"email\": \"{{ms1SellerEmail}}\",\n  \"phone\": \"4165550199\",\n  \"businessAddress\": \"100 Sample Street, Toronto, ON\",\n  \"status\": \"Active\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/sellers",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "sellers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "03 Get created seller",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "if (!pm.collectionVariables.get(\"ms1SellerId\")) {",
+                      "  console.warn(\"Run the successful Create request first; request skipped.\");",
+                      "  pm.execution.skipRequest();",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Correct seller ID\", function () { pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get(\"ms1SellerId\")); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms1Url}}/api/sellers/{{ms1SellerId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "sellers",
+                    "{{ms1SellerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "04 Update temporary seller",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "if (!pm.collectionVariables.get(\"ms1SellerId\")) {",
+                      "  console.warn(\"Run the successful Create request first; request skipped.\");",
+                      "  pm.execution.skipRequest();",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Business name updated\", function () { pm.expect(pm.response.json().businessName).to.eql(\"Postman Updated Store\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Postman Seller Updated\",\n  \"businessName\": \"Postman Updated Store\",\n  \"email\": \"{{ms1SellerEmail}}\",\n  \"phone\": \"4165550199\",\n  \"businessAddress\": \"100 Sample Street, Toronto, ON\",\n  \"status\": \"Active\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/sellers/{{ms1SellerId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "sellers",
+                    "{{ms1SellerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "05 Delete temporary seller",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "if (!pm.collectionVariables.get(\"ms1SellerId\")) {",
+                      "  console.warn(\"Run the successful Create request first; request skipped.\");",
+                      "  pm.execution.skipRequest();",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms1Url}}/api/sellers/{{ms1SellerId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "sellers",
+                    "{{ms1SellerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "06 Confirm deleted seller returns 404",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "if (!pm.collectionVariables.get(\"ms1SellerId\")) {",
+                      "  console.warn(\"Run the successful Create request first; request skipped.\");",
+                      "  pm.execution.skipRequest();",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms1Url}}/api/sellers/{{ms1SellerId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "sellers",
+                    "{{ms1SellerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "07 Reject invalid email",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 400 validation error\", function () { pm.response.to.have.status(400); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Invalid Email Seller\",\n  \"businessName\": \"Invalid Store\",\n  \"email\": \"not-an-email\",\n  \"phone\": \"4165550199\",\n  \"businessAddress\": \"100 Sample Street, Toronto, ON\",\n  \"status\": \"Active\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/sellers",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "sellers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "08 Reject missing required field",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 400 validation error\", function () { pm.response.to.have.status(400); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Missing Address Seller\",\n  \"businessName\": \"Missing Address Store\",\n  \"email\": \"missing-address@example.com\",\n  \"phone\": \"4165550199\",\n  \"status\": \"Active\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/sellers",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "sellers"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "description": "Direct MS1 Seller API. Run requests 01–06 in order. Requests 02 creates a temporary seller and stores its ID; request 05 deletes only that temporary record. Requests 07–08 check validation."
+        },
+        {
+          "name": "MS2 Seller Gateway CRUD through Eureka",
+          "item": [
+            {
+              "name": "01 Get all sellers",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Response is an array\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms2Url}}/api/sellers",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "sellers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "02 Create temporary seller",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.collectionVariables.set(\"ms2SellerId\", \"\");",
+                      "pm.collectionVariables.set(\"ms2SellerEmail\", \"seller-ms2-\" + pm.variables.replaceIn(\"{{$guid}}\") + \"@example.com\");"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                      "pm.test(\"Seller ID returned\", function () { pm.expect(pm.response.json().id).to.be.a(\"string\").and.not.empty; });",
+                      "if (pm.response.code === 201 && pm.response.json().id) pm.collectionVariables.set(\"ms2SellerId\", pm.response.json().id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Postman Seller\",\n  \"businessName\": \"Postman Test Store\",\n  \"email\": \"{{ms2SellerEmail}}\",\n  \"phone\": \"4165550199\",\n  \"businessAddress\": \"100 Sample Street, Toronto, ON\",\n  \"status\": \"Active\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms2Url}}/api/sellers",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "sellers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "03 Get created seller",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "if (!pm.collectionVariables.get(\"ms2SellerId\")) {",
+                      "  console.warn(\"Run the successful Create request first; request skipped.\");",
+                      "  pm.execution.skipRequest();",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Correct seller ID\", function () { pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get(\"ms2SellerId\")); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms2Url}}/api/sellers/{{ms2SellerId}}",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "sellers",
+                    "{{ms2SellerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "04 Update temporary seller",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "if (!pm.collectionVariables.get(\"ms2SellerId\")) {",
+                      "  console.warn(\"Run the successful Create request first; request skipped.\");",
+                      "  pm.execution.skipRequest();",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Business name updated\", function () { pm.expect(pm.response.json().businessName).to.eql(\"Postman Gateway Updated Store\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Postman Gateway Seller Updated\",\n  \"businessName\": \"Postman Gateway Updated Store\",\n  \"email\": \"{{ms2SellerEmail}}\",\n  \"phone\": \"4165550199\",\n  \"businessAddress\": \"100 Sample Street, Toronto, ON\",\n  \"status\": \"Active\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms2Url}}/api/sellers/{{ms2SellerId}}",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "sellers",
+                    "{{ms2SellerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "05 Delete temporary seller",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "if (!pm.collectionVariables.get(\"ms2SellerId\")) {",
+                      "  console.warn(\"Run the successful Create request first; request skipped.\");",
+                      "  pm.execution.skipRequest();",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms2Url}}/api/sellers/{{ms2SellerId}}",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "sellers",
+                    "{{ms2SellerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "06 Confirm deleted seller returns 404",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "if (!pm.collectionVariables.get(\"ms2SellerId\")) {",
+                      "  console.warn(\"Run the successful Create request first; request skipped.\");",
+                      "  pm.execution.skipRequest();",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms2Url}}/api/sellers/{{ms2SellerId}}",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "sellers",
+                    "{{ms2SellerId}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "description": "Calls the MS2 gateway at port 8082. Run requests 01–06 in order. This verifies the Seller endpoints exposed by MS2 and the MS2-to-MS1 integration."
+        }
+      ],
+      "description": "Seller CRUD and validation in MS1 and through MS2."
+    },
+    {
+      "name": "2. Products (Role 2)",
+      "item": [
+        {
+          "name": "0. Setup",
+          "item": [
+            {
+              "name": "Setup: create a seller for the product tests",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.collectionVariables.set(\"runId\", Date.now());"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                      "pm.collectionVariables.set(\"sellerId\", pm.response.json().id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Product Test Seller\",\n  \"businessName\": \"Product Test Shop\",\n  \"email\": \"products{{runId}}@email.com\",\n  \"phone\": \"416-555-0111\",\n  \"businessAddress\": \"10 Front St\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/sellers",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "sellers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Setup: create a product to read",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                      "pm.collectionVariables.set(\"productId\", pm.response.json().id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Running Shoes\",\n  \"description\": \"Lightweight running shoes\",\n  \"category\": \"SPORTS\",\n  \"price\": 89.0,\n  \"quantity\": 10,\n  \"sellerId\": \"{{sellerId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/products",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "1. Read",
+          "item": [
+            {
+              "name": "Get all products",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Returns a list of products\", () => pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/products",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products"
+                  ]
+                },
+                "description": "Returns every product (Flux)."
+              },
+              "response": []
+            },
+            {
+              "name": "Get product by ID",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Returns the requested product\", () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get(\"productId\")));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/products/{{productId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{productId}}"
+                  ]
+                },
+                "description": "Returns one product (Mono)."
+              },
+              "response": []
+            },
+            {
+              "name": "Get product by ID - not found (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 404 Not Found\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"Has an error message\", () => pm.expect(pm.response.json().error).to.include(\"Product not found\"));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/products/does-not-exist",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "does-not-exist"
+                  ]
+                },
+                "description": "Error handling: missing product returns 404 with an error message."
+              },
+              "response": []
+            },
+            {
+              "name": "Get products by seller",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Every product belongs to the seller\", () => pm.response.json().forEach(p => pm.expect(p.sellerId).to.eql(pm.collectionVariables.get(\"sellerId\"))));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/products/seller/{{sellerId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "seller",
+                    "{{sellerId}}"
+                  ]
+                },
+                "description": "All products for one seller."
+              },
+              "response": []
+            },
+            {
+              "name": "Search by name",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Every name contains 'shoe'\", () => pm.response.json().forEach(p => pm.expect(p.name.toLowerCase()).to.include(\"shoe\")));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/products/search?name=shoe",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "name",
+                      "value": "shoe"
+                    }
+                  ]
+                },
+                "description": "Case-insensitive name search."
+              },
+              "response": []
+            },
+            {
+              "name": "Search by category",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Every product is ELECTRONICS\", () => pm.response.json().forEach(p => pm.expect(p.category).to.eql(\"ELECTRONICS\")));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/products/search?category=ELECTRONICS",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "category",
+                      "value": "ELECTRONICS"
+                    }
+                  ]
+                },
+                "description": "Filter by category."
+              },
+              "response": []
+            },
+            {
+              "name": "Low-stock alert",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"All low-stock items have 5 or fewer units\", () => pm.response.json().forEach(p => pm.expect(p.quantity).to.be.at.most(5)));",
+                      "pm.test(\"No discontinued items\", () => pm.response.json().forEach(p => pm.expect(p.status).to.not.eql(\"DISCONTINUED\")));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/products/low-stock?threshold=5",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "low-stock"
+                  ],
+                  "query": [
+                    {
+                      "key": "threshold",
+                      "value": "5"
+                    }
+                  ]
+                },
+                "description": "Innovation feature: products with 5 or fewer units that are not discontinued."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "2. Create / Update / Delete",
+          "item": [
+            {
+              "name": "Create product",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 201 Created\", () => pm.response.to.have.status(201));",
+                      "const p = pm.response.json();",
+                      "pm.test(\"Status set from quantity (AVAILABLE)\", () => pm.expect(p.status).to.eql(\"AVAILABLE\"));",
+                      "pm.collectionVariables.set(\"newProductId\", p.id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Postman Test Lamp\",\n  \"description\": \"Desk lamp created from Postman\",\n  \"category\": \"HOME\",\n  \"price\": 29.99,\n  \"quantity\": 6,\n  \"imageUrl\": null,\n  \"sellerId\": \"{{sellerId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/products",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products"
+                  ]
+                },
+                "description": "Creates a product and saves its ID for the next requests."
+              },
+              "response": []
+            },
+            {
+              "name": "Create product - invalid (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 400 Bad Request\", () => pm.response.to.have.status(400));",
+                      "const e = pm.response.json();",
+                      "pm.test(\"Field errors returned\", () => { pm.expect(e).to.have.property(\"price\"); pm.expect(e).to.have.property(\"name\"); pm.expect(e).to.have.property(\"quantity\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"\",\n  \"description\": \"Bad product\",\n  \"category\": \"HOME\",\n  \"price\": -5,\n  \"quantity\": -1,\n  \"sellerId\": \"{{sellerId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/products",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products"
+                  ]
+                },
+                "description": "Validation: negative price, blank name and negative quantity are rejected."
+              },
+              "response": []
+            },
+            {
+              "name": "Create product - unknown seller (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 400 Bad Request\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Explains the seller is missing\", () => pm.expect(pm.response.json().error).to.include(\"No seller exists\"));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Postman Test Lamp\",\n  \"description\": \"Desk lamp created from Postman\",\n  \"category\": \"HOME\",\n  \"price\": 29.99,\n  \"quantity\": 6,\n  \"imageUrl\": null,\n  \"sellerId\": \"no-such-seller\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/products",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products"
+                  ]
+                },
+                "description": "A product must belong to an existing seller."
+              },
+              "response": []
+            },
+            {
+              "name": "Update product",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Price was updated\", () => pm.expect(pm.response.json().price).to.eql(34.99));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Postman Test Lamp (updated)\",\n  \"description\": \"Desk lamp created from Postman\",\n  \"category\": \"HOME\",\n  \"price\": 34.99,\n  \"quantity\": 6,\n  \"imageUrl\": null,\n  \"sellerId\": \"{{sellerId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/products/{{newProductId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{newProductId}}"
+                  ]
+                },
+                "description": "Full update of the product created above."
+              },
+              "response": []
+            },
+            {
+              "name": "Update quantity to 0 (auto OUT_OF_STOCK)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Status changed to OUT_OF_STOCK\", () => pm.expect(pm.response.json().status).to.eql(\"OUT_OF_STOCK\"));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/products/{{newProductId}}/quantity?quantity=0",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{newProductId}}",
+                    "quantity"
+                  ],
+                  "query": [
+                    {
+                      "key": "quantity",
+                      "value": "0"
+                    }
+                  ]
+                },
+                "description": "Status follows the quantity automatically."
+              },
+              "response": []
+            },
+            {
+              "name": "Update status to AVAILABLE with 0 stock (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 400 Bad Request\", () => pm.response.to.have.status(400));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/products/{{newProductId}}/status?status=AVAILABLE",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{newProductId}}",
+                    "status"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "AVAILABLE"
+                    }
+                  ]
+                },
+                "description": "Business rule: can't be AVAILABLE with no stock."
+              },
+              "response": []
+            },
+            {
+              "name": "Update status to DISCONTINUED",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Status is DISCONTINUED\", () => pm.expect(pm.response.json().status).to.eql(\"DISCONTINUED\"));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/products/{{newProductId}}/status?status=DISCONTINUED",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{newProductId}}",
+                    "status"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "DISCONTINUED"
+                    }
+                  ]
+                },
+                "description": "Mark the product as discontinued."
+              },
+              "response": []
+            },
+            {
+              "name": "Delete product",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 204 No Content\", () => pm.response.to.have.status(204));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/products/{{newProductId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{newProductId}}"
+                  ]
+                },
+                "description": "Deletes the product created above."
+              },
+              "response": []
+            },
+            {
+              "name": "Get deleted product (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 404 Not Found\", () => pm.response.to.have.status(404));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/products/{{newProductId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{newProductId}}"
+                  ]
+                },
+                "description": "Confirms the delete worked."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "3. Through the MS2 gateway",
+          "item": [
+            {
+              "name": "MS2: get all products",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"MS2 returns MS1's product list\", () => pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms2Url}}/api/products",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products"
+                  ]
+                },
+                "description": "React calls this. MS2 finds MS1 through Eureka and forwards the call."
+              },
+              "response": []
+            },
+            {
+              "name": "MS2: search by name and category",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Every result is in SPORTS\", () => pm.response.json().forEach(p => pm.expect(p.category).to.eql(\"SPORTS\")));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms2Url}}/api/products/search?name=shoe&category=SPORTS",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "name",
+                      "value": "shoe"
+                    },
+                    {
+                      "key": "category",
+                      "value": "SPORTS"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "MS2: low-stock alert",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Every product has 5 or fewer left\", () => pm.response.json().forEach(p => pm.expect(p.quantity).to.be.at.most(5)));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms2Url}}/api/products/low-stock?threshold=5",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "low-stock"
+                  ],
+                  "query": [
+                    {
+                      "key": "threshold",
+                      "value": "5"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "MS2: get products by seller",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"All belong to the seller\", () => pm.response.json().forEach(p => pm.expect(p.sellerId).to.eql(pm.collectionVariables.get(\"sellerId\"))));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms2Url}}/api/products/seller/{{sellerId}}",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "seller",
+                    "{{sellerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "MS2: create product",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 201 Created\", () => pm.response.to.have.status(201));",
+                      "const p = pm.response.json();",
+                      "pm.test(\"Saved in MongoDB with an ID\", () => pm.expect(p.id).to.be.a(\"string\"));",
+                      "pm.collectionVariables.set(\"gwProductId\", p.id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Gateway Test Lamp\",\n  \"description\": \"Created through MS2\",\n  \"category\": \"HOME\",\n  \"price\": 24.99,\n  \"quantity\": 4,\n  \"imageUrl\": null,\n  \"sellerId\": \"{{sellerId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms2Url}}/api/products",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "MS2: create invalid product (400 passed through)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"MS1's field errors reach the client\", () => pm.expect(pm.response.json()).to.have.property(\"price\"));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"\",\n  \"description\": \"Bad product\",\n  \"category\": \"HOME\",\n  \"price\": 0,\n  \"quantity\": -1,\n  \"sellerId\": \"{{sellerId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms2Url}}/api/products",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "MS2: update quantity to 0 (auto OUT_OF_STOCK)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Status follows the quantity\", () => pm.expect(pm.response.json().status).to.eql(\"OUT_OF_STOCK\"));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{ms2Url}}/api/products/{{gwProductId}}/quantity?quantity=0",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{gwProductId}}",
+                    "quantity"
+                  ],
+                  "query": [
+                    {
+                      "key": "quantity",
+                      "value": "0"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "MS2: delete product",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 204 No Content\", () => pm.response.to.have.status(204));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{ms2Url}}/api/products/{{gwProductId}}",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{gwProductId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "MS2: get deleted product (404 passed through)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"Error message from MS1\", () => pm.expect(pm.response.json()).to.have.property(\"error\"));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms2Url}}/api/products/{{gwProductId}}",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{gwProductId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "MS2: no login (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"MS2 refuses the request without a login\", () => pm.response.to.have.status(401));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms2Url}}/api/products",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "description": "The same API called through MS2 (port 8082), the way React calls it. Needs Eureka, MS1 and MS2 running."
+        },
+        {
+          "name": "4. Security",
+          "item": [
+            {
+              "name": "No login (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Request is refused without a login\", () => pm.expect(pm.response.code).to.be.oneOf([401, 302]));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "followRedirects": false
+              },
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/products",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products"
+                  ]
+                },
+                "description": "Without credentials the API refuses the request."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "5. Cleanup",
+          "item": [
+            {
+              "name": "Cleanup: delete the product",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/products/{{productId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{productId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Cleanup: delete the seller",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Seller deleted\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/sellers/{{sellerId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "sellers",
+                    "{{sellerId}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ],
+      "description": "Product CRUD, search, stock rules and low-stock alert in MS1 and through MS2."
+    },
+    {
+      "name": "3. Customers (Role 3)",
+      "item": [
+        {
+          "name": "MS1 Customer CRUD and validation",
+          "item": [
+            {
+              "name": "01 Get all customers",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Response is an array\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms1Url}}/api/customers",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "02 Create temporary customer",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.collectionVariables.set(\"ms1CustomerId\", \"\");",
+                      "pm.collectionVariables.set(\"ms1CustomerEmail\", \"customer-ms1-\" + pm.variables.replaceIn(\"{$guid}\") + \"@example.com\");"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                      "pm.test(\"Generated customer ID\", function () { pm.expect(pm.response.json().id).to.be.a(\"string\").and.not.empty; });",
+                      "if (pm.response.code === 201 && pm.response.json().id) pm.collectionVariables.set(\"ms1CustomerId\", pm.response.json().id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Test\",\n  \"email\": \"{{ms1CustomerEmail}}\",\n  \"phone\": \"416-555-0104\",\n  \"shippingAddress\": \"100 Sample Street\",\n  \"city\": \"Toronto\",\n  \"country\": \"Canada\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/customers",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ]
+                },
+                "description": "Creates a unique test customer; captures its returned ID for subsequent requests."
+              },
+              "response": []
+            },
+            {
+              "name": "03 Get created customer",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "if (!pm.collectionVariables.get(\"ms1CustomerId\")) {",
+                      "  console.warn(\"Run the successful Create request first; skipping to protect existing data.\");",
+                      "  pm.execution.skipRequest();",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Correct customer ID\", function () { pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get(\"ms1CustomerId\")); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms1Url}}/api/customers/{{ms1CustomerId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{ms1CustomerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "04 Update temporary customer",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "if (!pm.collectionVariables.get(\"ms1CustomerId\")) {",
+                      "  console.warn(\"Run the successful Create request first; skipping to protect existing data.\");",
+                      "  pm.execution.skipRequest();",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Updated city\", function () { pm.expect(pm.response.json().city).to.eql(\"Markham\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Test\",\n  \"email\": \"{{ms1CustomerEmail}}\",\n  \"phone\": \"416-555-0104\",\n  \"shippingAddress\": \"200 Sample Avenue\",\n  \"city\": \"Markham\",\n  \"country\": \"Canada\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/customers/{{ms1CustomerId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{ms1CustomerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "05 Duplicate email rejected",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "if (!pm.collectionVariables.get(\"ms1CustomerId\")) {",
+                      "  console.warn(\"Run the successful Create request first; skipping to protect existing data.\");",
+                      "  pm.execution.skipRequest();",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+                      "pm.test(\"Conflict error message\", function () { pm.expect(pm.response.json().error).to.be.a(\"string\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Test\",\n  \"email\": \"{{ms1CustomerEmail}}\",\n  \"phone\": \"416-555-0104\",\n  \"shippingAddress\": \"100 Sample Street\",\n  \"city\": \"Toronto\",\n  \"country\": \"Canada\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/customers",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "06 Invalid email rejected",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                      "pm.test(\"Email validation error\", function () { pm.expect(pm.response.json().email).to.be.a(\"string\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Test\",\n  \"email\": \"invalid-email\",\n  \"phone\": \"416-555-0104\",\n  \"shippingAddress\": \"100 Sample Street\",\n  \"city\": \"Toronto\",\n  \"country\": \"Canada\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/customers",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "07 Missing first name rejected",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                      "pm.test(\"First name validation error\", function () { pm.expect(pm.response.json().firstName).to.be.a(\"string\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"firstName\": \"\",\n  \"lastName\": \"Test\",\n  \"email\": \"invalid-field-test@example.com\",\n  \"phone\": \"416-555-0104\",\n  \"shippingAddress\": \"100 Sample Street\",\n  \"city\": \"Toronto\",\n  \"country\": \"Canada\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/customers",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "08 Delete temporary customer",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "if (!pm.collectionVariables.get(\"ms1CustomerId\")) {",
+                      "  console.warn(\"Run the successful Create request first; skipping to protect existing data.\");",
+                      "  pm.execution.skipRequest();",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+                      "pm.test(\"Empty response body\", function () { pm.expect(pm.response.text()).to.eql(\"\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms1Url}}/api/customers/{{ms1CustomerId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{ms1CustomerId}}"
+                  ]
+                },
+                "description": "Deletes only the ID captured by this folder’s Create request."
+              },
+              "response": []
+            },
+            {
+              "name": "09 Deleted customer returns 404",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "if (!pm.collectionVariables.get(\"ms1CustomerId\")) {",
+                      "  console.warn(\"Run the successful Create request first; skipping to protect existing data.\");",
+                      "  pm.execution.skipRequest();",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                      "pm.test(\"Not found error\", function () { pm.expect(pm.response.json().error).to.be.a(\"string\"); });",
+                      "if (pm.response.code === 404) pm.collectionVariables.set(\"ms1CustomerId\", \"\");"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms1Url}}/api/customers/{{ms1CustomerId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{ms1CustomerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "10 Unknown customer returns 404",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                      "pm.test(\"Not found error\", function () { pm.expect(pm.response.json().error).to.be.a(\"string\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms1Url}}/api/customers/nonexistent-postman-customer",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "nonexistent-postman-customer"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "description": "Run this folder in sequence. Do not substitute IDs of existing customers."
+        },
+        {
+          "name": "MS2 Customer CRUD and validation",
+          "item": [
+            {
+              "name": "01 Get all customers",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Response is an array\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms2Url}}/api/customers",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "02 Create temporary customer",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.collectionVariables.set(\"ms2CustomerId\", \"\");",
+                      "pm.collectionVariables.set(\"ms2CustomerEmail\", \"customer-ms2-\" + pm.variables.replaceIn(\"{$guid}\") + \"@example.com\");"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                      "pm.test(\"Generated customer ID\", function () { pm.expect(pm.response.json().id).to.be.a(\"string\").and.not.empty; });",
+                      "if (pm.response.code === 201 && pm.response.json().id) pm.collectionVariables.set(\"ms2CustomerId\", pm.response.json().id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Test\",\n  \"email\": \"{{ms2CustomerEmail}}\",\n  \"phone\": \"416-555-0104\",\n  \"shippingAddress\": \"100 Sample Street\",\n  \"city\": \"Toronto\",\n  \"country\": \"Canada\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms2Url}}/api/customers",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ]
+                },
+                "description": "Creates a unique test customer; captures its returned ID for subsequent requests."
+              },
+              "response": []
+            },
+            {
+              "name": "03 Get created customer",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "if (!pm.collectionVariables.get(\"ms2CustomerId\")) {",
+                      "  console.warn(\"Run the successful Create request first; skipping to protect existing data.\");",
+                      "  pm.execution.skipRequest();",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Correct customer ID\", function () { pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get(\"ms2CustomerId\")); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms2Url}}/api/customers/{{ms2CustomerId}}",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{ms2CustomerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "04 Update temporary customer",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "if (!pm.collectionVariables.get(\"ms2CustomerId\")) {",
+                      "  console.warn(\"Run the successful Create request first; skipping to protect existing data.\");",
+                      "  pm.execution.skipRequest();",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Updated city\", function () { pm.expect(pm.response.json().city).to.eql(\"Markham\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Test\",\n  \"email\": \"{{ms2CustomerEmail}}\",\n  \"phone\": \"416-555-0104\",\n  \"shippingAddress\": \"200 Sample Avenue\",\n  \"city\": \"Markham\",\n  \"country\": \"Canada\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms2Url}}/api/customers/{{ms2CustomerId}}",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{ms2CustomerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "05 Duplicate email rejected",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "if (!pm.collectionVariables.get(\"ms2CustomerId\")) {",
+                      "  console.warn(\"Run the successful Create request first; skipping to protect existing data.\");",
+                      "  pm.execution.skipRequest();",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+                      "pm.test(\"Conflict error message\", function () { pm.expect(pm.response.json().error).to.be.a(\"string\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Test\",\n  \"email\": \"{{ms2CustomerEmail}}\",\n  \"phone\": \"416-555-0104\",\n  \"shippingAddress\": \"100 Sample Street\",\n  \"city\": \"Toronto\",\n  \"country\": \"Canada\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms2Url}}/api/customers",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "06 Invalid email rejected",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                      "pm.test(\"Email validation error\", function () { pm.expect(pm.response.json().email).to.be.a(\"string\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Test\",\n  \"email\": \"invalid-email\",\n  \"phone\": \"416-555-0104\",\n  \"shippingAddress\": \"100 Sample Street\",\n  \"city\": \"Toronto\",\n  \"country\": \"Canada\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms2Url}}/api/customers",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "07 Missing first name rejected",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                      "pm.test(\"First name validation error\", function () { pm.expect(pm.response.json().firstName).to.be.a(\"string\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"firstName\": \"\",\n  \"lastName\": \"Test\",\n  \"email\": \"invalid-field-test@example.com\",\n  \"phone\": \"416-555-0104\",\n  \"shippingAddress\": \"100 Sample Street\",\n  \"city\": \"Toronto\",\n  \"country\": \"Canada\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms2Url}}/api/customers",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "08 Delete temporary customer",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "if (!pm.collectionVariables.get(\"ms2CustomerId\")) {",
+                      "  console.warn(\"Run the successful Create request first; skipping to protect existing data.\");",
+                      "  pm.execution.skipRequest();",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+                      "pm.test(\"Empty response body\", function () { pm.expect(pm.response.text()).to.eql(\"\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms2Url}}/api/customers/{{ms2CustomerId}}",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{ms2CustomerId}}"
+                  ]
+                },
+                "description": "Deletes only the ID captured by this folder’s Create request."
+              },
+              "response": []
+            },
+            {
+              "name": "09 Deleted customer returns 404",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "if (!pm.collectionVariables.get(\"ms2CustomerId\")) {",
+                      "  console.warn(\"Run the successful Create request first; skipping to protect existing data.\");",
+                      "  pm.execution.skipRequest();",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                      "pm.test(\"Not found error\", function () { pm.expect(pm.response.json().error).to.be.a(\"string\"); });",
+                      "if (pm.response.code === 404) pm.collectionVariables.set(\"ms2CustomerId\", \"\");"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms2Url}}/api/customers/{{ms2CustomerId}}",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{ms2CustomerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "10 Unknown customer returns 404",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                      "pm.test(\"Not found error\", function () { pm.expect(pm.response.json().error).to.be.a(\"string\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms2Url}}/api/customers/nonexistent-postman-customer",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "nonexistent-postman-customer"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "description": "Run this folder in sequence. Do not substitute IDs of existing customers."
+        },
+        {
+          "name": "MS2 Gateway and authentication",
+          "item": [
+            {
+              "name": "Valid credentials",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms2Url}}/api/auth/check",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "check"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Invalid credentials",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{username}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{auth_password_15ih}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms2Url}}/api/auth/check",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "check"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "No credentials",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms2Url}}/api/auth/check",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "check"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Customer gateway without credentials",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms2Url}}/api/customers",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Customer gateway invalid credentials",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{username}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{auth_password_15ih}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms2Url}}/api/customers",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "MS1 connectivity through Eureka",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms2Url}}/api/test/ms1",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "test",
+                    "ms1"
+                  ]
+                },
+                "description": "Temporary integration endpoint; remove this request if the controller is removed before submission."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "MS2 API Activity innovation",
+          "item": [
+            {
+              "name": "Retrieve recent activity as administrator",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"At most 100 records\", function () { const logs = pm.response.json(); pm.expect(logs).to.be.an(\"array\"); pm.expect(logs.length).to.be.at.most(100); });",
+                      "pm.test(\"Metadata only\", function () { pm.response.json().forEach(log => { pm.expect(log).to.have.all.keys(\"id\", \"method\", \"endpoint\", \"status\", \"responseTimeMs\", \"timestamp\"); pm.expect(log.responseTimeMs).to.be.at.least(0); }); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms2Url}}/api/activity-logs",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "activity-logs"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Activity logs without credentials",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms2Url}}/api/activity-logs",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "activity-logs"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Activity logs with wrong password",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{username}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{auth_password_15ih}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{ms2Url}}/api/activity-logs",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "activity-logs"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ],
+      "description": "Customer CRUD, validation, MS2 gateway checks and API Activity logs."
+    },
+    {
+      "name": "4. Orders (Role 4)",
+      "item": [
+        {
+          "name": "0. Setup",
+          "item": [
+            {
+              "name": "Setup: create a seller",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.collectionVariables.set(\"runId\", Date.now());"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                      "pm.collectionVariables.set(\"sellerId\", pm.response.json().id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Postman Orders Seller\",\n  \"businessName\": \"Order Test Goods\",\n  \"email\": \"orders{{runId}}@email.com\",\n  \"phone\": \"416-555-0101\",\n  \"businessAddress\": \"45 King St\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/sellers",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "sellers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Setup: create a product (5 in stock)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                      "pm.collectionVariables.set(\"productId\", pm.response.json().id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Desk Lamp\",\n  \"description\": \"Adjustable LED desk lamp\",\n  \"category\": \"HOME\",\n  \"price\": 39.99,\n  \"quantity\": 5,\n  \"sellerId\": \"{{sellerId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/products",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Setup: create a customer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                      "pm.collectionVariables.set(\"customerId\", pm.response.json().id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"firstName\": \"Maya\",\n  \"lastName\": \"Chen\",\n  \"email\": \"maya{{runId}}@email.com\",\n  \"phone\": \"416-555-0199\",\n  \"shippingAddress\": \"12 Queen St\",\n  \"city\": \"Toronto\",\n  \"country\": \"Canada\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/customers",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "1. Orders in MS1",
+          "item": [
+            {
+              "name": "Place order (2 lamps)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 201 Created\", () => pm.response.to.have.status(201));",
+                      "const o = pm.response.json();",
+                      "pm.test(\"Status is PLACED\", () => pm.expect(o.status).to.eql(\"PLACED\"));",
+                      "pm.test(\"Total is 2 x 39.99 = 79.98\", () => pm.expect(o.totalAmount).to.eql(79.98));",
+                      "pm.test(\"Item name and price copied from the product\", () => { pm.expect(o.items[0].productName).to.eql(\"Desk Lamp\"); pm.expect(o.items[0].unitPrice).to.eql(39.99); });",
+                      "pm.test(\"Customer address used when none given\", () => pm.expect(o.shippingAddress).to.eql(\"12 Queen St, Toronto\"));",
+                      "pm.test(\"Timeline starts with PLACED\", () => pm.expect(o.timeline[0].status).to.eql(\"PLACED\"));",
+                      "pm.collectionVariables.set(\"orderId\", o.id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"quantity\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/orders",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Stock dropped from 5 to 3",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Quantity is now 3\", () => pm.expect(pm.response.json().quantity).to.eql(3));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/products/{{productId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{productId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Place order - not enough stock (409)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 409 Conflict\", () => pm.response.to.have.status(409));",
+                      "pm.test(\"Explains the stock problem\", () => pm.expect(pm.response.json().error).to.include(\"Not enough stock\"));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"quantity\": 99\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/orders",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Rejected order left stock unchanged",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Quantity is still 3\", () => pm.expect(pm.response.json().quantity).to.eql(3));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/products/{{productId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{productId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Place order - missing fields (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                      "const e = pm.response.json();",
+                      "pm.test(\"Field errors returned\", () => { pm.expect(e.customerId).to.eql(\"Customer ID is required\"); pm.expect(e.items).to.eql(\"An order needs at least one product\"); });"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"items\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/orders",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Place order - quantity 0 (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"quantity\": 0\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/orders",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Place order - unknown customer (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"Has an error message\", () => pm.expect(pm.response.json()).to.have.property(\"error\"));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": \"does-not-exist\",\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"quantity\": 1\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/orders",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get all orders",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Includes the new order\", () => pm.expect(pm.response.json().map(o => o.id)).to.include(pm.collectionVariables.get(\"orderId\")));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/orders",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get order by ID",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Returns the requested order\", () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get(\"orderId\")));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/orders/{{orderId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "{{orderId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get orders by customer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Every order belongs to the customer\", () => pm.response.json().forEach(o => pm.expect(o.customerId).to.eql(pm.collectionVariables.get(\"customerId\"))));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/orders/customer/{{customerId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "customer",
+                    "{{customerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get order - not found (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"Has an error message\", () => pm.expect(pm.response.json().error).to.include(\"Order not found\"));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/orders/does-not-exist",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "does-not-exist"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update shipping address",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Address changed\", () => pm.expect(pm.response.json().shippingAddress).to.eql(\"99 King St, Toronto\"));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shippingAddress\": \"99 King St, Toronto\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/orders/{{orderId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "{{orderId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Skip a status - PLACED to DELIVERED (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Explains the invalid move\", () => pm.expect(pm.response.json().error).to.include(\"Can't change\"));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/orders/{{orderId}}/status?status=DELIVERED",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "{{orderId}}",
+                    "status"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "DELIVERED"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Move to PROCESSING",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "const o = pm.response.json();",
+                      "pm.test(\"Status is PROCESSING\", () => pm.expect(o.status).to.eql(\"PROCESSING\"));",
+                      "pm.test(\"Timeline has 2 entries\", () => pm.expect(o.timeline.length).to.eql(2));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/orders/{{orderId}}/status?status=PROCESSING",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "{{orderId}}",
+                    "status"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "PROCESSING"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Cancel order",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Status is CANCELLED\", () => pm.expect(pm.response.json().status).to.eql(\"CANCELLED\"));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/orders/{{orderId}}/cancel",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "{{orderId}}",
+                    "cancel"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Cancelling put the stock back (5)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Quantity is back to 5\", () => pm.expect(pm.response.json().quantity).to.eql(5));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/products/{{productId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{productId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Cancel again (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/orders/{{orderId}}/cancel",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "{{orderId}}",
+                    "cancel"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Place a second order (1 lamp)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                      "pm.collectionVariables.set(\"orderId2\", pm.response.json().id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"shippingAddress\": \"1 Bay St, Toronto\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms1Url}}/api/orders",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Second order: PROCESSING",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/orders/{{orderId2}}/status?status=PROCESSING",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "{{orderId2}}",
+                    "status"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "PROCESSING"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Second order: SHIPPED",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/orders/{{orderId2}}/status?status=SHIPPED",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "{{orderId2}}",
+                    "status"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "SHIPPED"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Second order: DELIVERED",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "const o = pm.response.json();",
+                      "pm.test(\"Status is DELIVERED\", () => pm.expect(o.status).to.eql(\"DELIVERED\"));",
+                      "pm.test(\"Full timeline of 4 steps\", () => pm.expect(o.timeline.map(s => s.status)).to.eql([\"PLACED\",\"PROCESSING\",\"SHIPPED\",\"DELIVERED\"]));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/orders/{{orderId2}}/status?status=DELIVERED",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "{{orderId2}}",
+                    "status"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "DELIVERED"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Cancel a delivered order (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/orders/{{orderId2}}/cancel",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "{{orderId2}}",
+                    "cancel"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "No login (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/orders",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "2. Through the MS2 gateway",
+          "item": [
+            {
+              "name": "MS2: place order",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                      "pm.test(\"Saved through the gateway\", () => pm.expect(pm.response.json().status).to.eql(\"PLACED\"));",
+                      "pm.collectionVariables.set(\"gwOrderId\", pm.response.json().id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"quantity\": 1\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms2Url}}/api/orders",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "MS2: get orders by customer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Returns an array\", () => pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms2Url}}/api/orders/customer/{{customerId}}",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "customer",
+                    "{{customerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "MS2: not enough stock (409 passed through)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));",
+                      "pm.test(\"MS1's message reaches the client\", () => pm.expect(pm.response.json().error).to.include(\"Not enough stock\"));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"quantity\": 99\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{ms2Url}}/api/orders",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "MS2: move to PROCESSING",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{ms2Url}}/api/orders/{{gwOrderId}}/status?status=PROCESSING",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "{{gwOrderId}}",
+                    "status"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "PROCESSING"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "MS2: cancel",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Status is CANCELLED\", () => pm.expect(pm.response.json().status).to.eql(\"CANCELLED\"));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{ms2Url}}/api/orders/{{gwOrderId}}/cancel",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "{{gwOrderId}}",
+                    "cancel"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "MS2: unknown order (404 passed through)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms2Url}}/api/orders/does-not-exist",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders",
+                    "does-not-exist"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "MS2: no login (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{ms2Url}}/api/orders",
+                  "host": [
+                    "{{ms2Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "3. Cleanup",
+          "item": [
+            {
+              "name": "Cleanup: delete product",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/products/{{productId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "{{productId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Cleanup: delete customer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Customer deleted\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/customers/{{customerId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{customerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Cleanup: delete seller",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Seller deleted\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{ms1Url}}/api/sellers/{{sellerId}}",
+                  "host": [
+                    "{{ms1Url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "sellers",
+                    "{{sellerId}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ],
+      "description": "Every order endpoint and business rule in MS1 and through MS2."
+    },
+    {
+      "name": "5. Full integration test",
+      "item": [
+        {
+          "name": "1. MS2 can reach MS1 through Eureka",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set(\"runId\", Date.now());"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"MS1 answered through the gateway\", () => pm.expect(pm.response.text().length).to.be.above(0));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/test/ms1",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "test",
+                "ms1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Role 1: create a seller",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"sellerId\", pm.response.json().id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Daniel Park\",\n  \"businessName\": \"Northside Goods\",\n  \"email\": \"northside{{runId}}@email.com\",\n  \"phone\": \"416-555-0101\",\n  \"businessAddress\": \"45 King St\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{ms2Url}}/api/sellers",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "sellers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Role 2: create a product for that seller",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Linked to the new seller\", () => pm.expect(pm.response.json().sellerId).to.eql(pm.collectionVariables.get(\"sellerId\")));",
+                  "pm.collectionVariables.set(\"productId\", pm.response.json().id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Desk Lamp\",\n  \"description\": \"Adjustable LED desk lamp\",\n  \"category\": \"HOME\",\n  \"price\": 39.99,\n  \"quantity\": 3,\n  \"sellerId\": \"{{sellerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{ms2Url}}/api/products",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4. Role 2: low-stock alert includes it",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Desk Lamp is flagged as low stock\", () => pm.expect(pm.response.json().map(p => p.id)).to.include(pm.collectionVariables.get(\"productId\")));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/products/low-stock?threshold=5",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "low-stock"
+              ],
+              "query": [
+                {
+                  "key": "threshold",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5. Role 2: product shows under its seller",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Seller has exactly this product\", () => pm.expect(pm.response.json().length).to.eql(1));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/products/seller/{{sellerId}}",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "seller",
+                "{{sellerId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6. Role 3: register a customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"customerId\", pm.response.json().id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Maya\",\n  \"lastName\": \"Chen\",\n  \"email\": \"maya{{runId}}@email.com\",\n  \"phone\": \"416-555-0199\",\n  \"shippingAddress\": \"12 Queen St\",\n  \"city\": \"Toronto\",\n  \"country\": \"Canada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{ms2Url}}/api/customers",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "customers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7. Role 4: order more than in stock (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Rejected because of stock\", () => pm.expect(pm.response.json().error).to.include(\"Not enough stock\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"quantity\": 5\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{ms2Url}}/api/orders",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "8. Role 4: place a valid order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const o = pm.response.json();",
+                  "pm.test(\"Total worked out from the product price\", () => pm.expect(o.totalAmount).to.eql(79.98));",
+                  "pm.collectionVariables.set(\"orderId\", o.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"quantity\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{ms2Url}}/api/orders",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "9. Roles 2 + 4: the order reduced the stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"3 - 2 = 1 left\", () => pm.expect(pm.response.json().quantity).to.eql(1));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/products/{{productId}}",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10. Role 4: PROCESSING",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/orders/{{orderId}}/status?status=PROCESSING",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PROCESSING"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11. Role 4: SHIPPED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/orders/{{orderId}}/status?status=SHIPPED",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "SHIPPED"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "12. Role 4: DELIVERED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Delivered with a full timeline\", () => { const o = pm.response.json(); pm.expect(o.status).to.eql(\"DELIVERED\"); pm.expect(o.timeline.length).to.eql(4); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/orders/{{orderId}}/status?status=DELIVERED",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "DELIVERED"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "13. Roles 3 + 4: customer order history",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"History shows the delivered order\", () => { const list = pm.response.json(); pm.expect(list.length).to.eql(1); pm.expect(list[0].status).to.eql(\"DELIVERED\"); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/orders/customer/{{customerId}}",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "customer",
+                "{{customerId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "14. Role 3: MS2 logged the requests (API Activity)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Activity log returned\", () => pm.expect(pm.response.text().length).to.be.above(2));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/activity-logs",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "activity-logs"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "15. Role 1: a seller can't manage sellers (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Seller account is refused\", () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "sarah@gmail.com",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{auth_password_0df5}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{ms1Url}}/api/sellers",
+              "host": [
+                "{{ms1Url}}"
+              ],
+              "path": [
+                "api",
+                "sellers"
+              ]
+            },
+            "description": "Logs in as the sample seller account, which isn't allowed to manage sellers."
+          },
+          "response": []
+        },
+        {
+          "name": "16. Security: no login is refused (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/orders",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "18. Cleanup: delete the product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/products/{{productId}}",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "19. Cleanup: delete the customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Customer deleted\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/customers/{{customerId}}",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "customers",
+                "{{customerId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "20. Cleanup: delete the seller",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Seller deleted\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{ms2Url}}/api/sellers/{{sellerId}}",
+              "host": [
+                "{{ms2Url}}"
+              ],
+              "path": [
+                "api",
+                "sellers",
+                "{{sellerId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "One end-to-end story through MS2: seller, product, customer, order, stock drop, delivery, history."
+    }
+  ],
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{username}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{password}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "ms1Url",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "ms2Url",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "username",
+      "value": "admin@marketplace.com"
+    },
+    {
+      "key": "password",
+      "value": "Admin@123"
+    },
+    {
+      "key": "ms1SellerId",
+      "value": ""
+    },
+    {
+      "key": "ms1SellerEmail",
+      "value": ""
+    },
+    {
+      "key": "ms2SellerId",
+      "value": ""
+    },
+    {
+      "key": "ms2SellerEmail",
+      "value": ""
+    },
+    {
+      "key": "ms1CustomerId",
+      "value": ""
+    },
+    {
+      "key": "ms1CustomerEmail",
+      "value": ""
+    },
+    {
+      "key": "ms2CustomerId",
+      "value": ""
+    },
+    {
+      "key": "ms2CustomerEmail",
+      "value": ""
+    },
+    {
+      "key": "sellerId",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": ""
+    },
+    {
+      "key": "newProductId",
+      "value": ""
+    },
+    {
+      "key": "gwProductId",
+      "value": ""
+    },
+    {
+      "key": "runId",
+      "value": ""
+    },
+    {
+      "key": "customerId",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "orderId2",
+      "value": ""
+    },
+    {
+      "key": "gwOrderId",
+      "value": ""
+    },
+    {
+      "key": "auth_password_15ih",
+      "secret": true
+    },
+    {
+      "key": "auth_password_0df5",
+      "secret": true
+    }
+  ]
+}
