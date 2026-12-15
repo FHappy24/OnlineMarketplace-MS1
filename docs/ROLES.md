@@ -44,7 +44,6 @@ Each person owns one entity across every project, plus one shared job.
 - [x] Unit tests for the Seller service and controller
 - [x] Postman requests for every seller endpoint
 - [x] Sample sellers in MongoDB
-- [ ] One innovation feature (e.g. a seller sales dashboard)
 
 ---
 
@@ -136,10 +135,6 @@ Each person owns one entity across every project, plus one shared job.
 - [x] React API Activity Dashboard
 - [x] Request statistics, response times and status filters
 
-**Final responsibilities**
-- [ ] Individual reflection report
-- [ ] Presentation preparation
-
 ---
 
 
@@ -175,14 +170,6 @@ Each person owns one entity across every project, plus one shared job.
 
 ---
 
-## Everyone
-
-- [ ] Names, student numbers and submission date at the top of every code file you write
-- [ ] Clear function names with a comment explaining each one
-- [ ] Commit under your own name (this is your evidence for the reflection report)
-- [ ] Use the agreed field names and `/api/...` URLs so React and the backend match
-- [ ] Present your own part in the demo: Thymeleaf, Postman, then React
-- [ ] Submit your own reflection report on Luminate before the presentation
 
 ## Key dates
 
